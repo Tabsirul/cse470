@@ -8,7 +8,12 @@ from app.models.review import Review
 from app.models.session_slot import SessionSlot
 from app.models.user import User
 from app.services.errors import ConflictError, NotFoundError
-from app.services.review_rules import average_rating, review_problem, star_counts
+from app.services.review_rules import (
+    average_rating,
+    filter_and_sort_reviews,
+    review_problem,
+    star_counts,
+)
 
 
 def create_review(
@@ -59,7 +64,9 @@ def rating_stats(db: Session, tutor_ids: list[int]) -> dict[int, tuple[float, in
     return {tid: (average_rating(r), len(r)) for tid, r in by_tutor.items()}
 
 
-def tutor_reviews(db: Session, tutor_id: int) -> dict:
+def tutor_reviews(
+    db: Session, tutor_id: int, stars: int | None = None, sort: str = "newest"
+) -> dict:
     tutor = db.get(User, tutor_id)
     if tutor is None or tutor.role != "tutor":
         raise NotFoundError("Tutor not found")
@@ -76,21 +83,25 @@ def tutor_reviews(db: Session, tutor_id: int) -> dict:
     ).all()
 
     ratings = [review.rating for review, _, _ in rows]
+    items = [
+        {
+            "review_id": review.id,
+            "rating": review.rating,
+            "comment": review.comment,
+            "student_name": name.split()[0],
+            "course_code": course_code,
+            "created_at": review.created_at,
+        }
+        for review, name, course_code in rows
+    ]
+    shown = filter_and_sort_reviews(items, stars, sort)
+    # average, count and stars always describe ALL reviews; only the list is filtered
     return {
         "tutor_id": tutor.id,
         "tutor_name": tutor.name,
         "average": average_rating(ratings),
         "count": len(ratings),
         "stars": star_counts(ratings),
-        "reviews": [
-            {
-                "review_id": review.id,
-                "rating": review.rating,
-                "comment": review.comment,
-                "student_name": name.split()[0],
-                "course_code": course_code,
-                "created_at": review.created_at,
-            }
-            for review, name, course_code in rows
-        ],
+        "shown": len(shown),
+        "reviews": shown,
     }
