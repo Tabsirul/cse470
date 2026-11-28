@@ -10,23 +10,24 @@ from app.models.user import User
 from app.services import calendar_rules
 from app.services.errors import NotFoundError
 
-
 def _my_sessions_query(user: User):
+    my_status = SessionSlot.status if user.role == "tutor" else Booking.status
     query = (
-        select(SessionSlot, Course.code, User.name)
+        select(SessionSlot, Course.code, User.name, my_status)
         .join(Course, Course.id == SessionSlot.course_id)
         .join(User, User.id == SessionSlot.tutor_id)
     )
     if user.role == "tutor":
-        return query.where(SessionSlot.tutor_id == user.id, SessionSlot.status != "cancelled")
+        return query.where(SessionSlot.tutor_id == user.id)
     return query.join(Booking, Booking.slot_id == SessionSlot.id).where(
-        Booking.student_id == user.id, Booking.status == "booked"
+        Booking.student_id == user.id
     )
 
 def _build(rows, user: User) -> str:
     stamp = datetime.now(timezone.utc)
     events = []
-    for slot, course_code, tutor_name in rows:
+    for slot, course_code, tutor_name, my_status in rows:
+        cancelled = my_status == "cancelled" or slot.status == "cancelled"
         if user.role == "tutor":
             description = f"You are the tutor. Seats: {slot.capacity}. Added from StudyBuddy."
         else:
@@ -39,6 +40,7 @@ def _build(rows, user: User) -> str:
                 slot.starts_at,
                 slot.duration_minutes,
                 stamp,
+                cancelled=cancelled,
             )
         )
     return calendar_rules.build_calendar(events)

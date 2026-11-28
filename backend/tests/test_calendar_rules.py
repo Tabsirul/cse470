@@ -77,6 +77,20 @@ def test_event_uid_is_different_for_another_session():
     assert "UID:session-8@studybuddy.local" in event(slot_id=8)
 
 
+def test_normal_event_is_confirmed_with_sequence_0():
+    lines = event()
+    assert "STATUS:CONFIRMED" in lines
+    assert "SEQUENCE:0" in lines
+
+
+def test_cancelled_event_keeps_the_uid_but_says_cancelled():
+    lines = event(cancelled=True)
+    assert "UID:session-7@studybuddy.local" in lines
+    assert "STATUS:CANCELLED" in lines
+    assert "SEQUENCE:1" in lines
+    assert "SUMMARY:Cancelled: CSE470 tutoring session" in lines
+
+
 def test_event_is_wrapped_correctly():
     lines = event()
     assert lines[0] == "BEGIN:VEVENT"
