@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, status
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -23,7 +25,9 @@ def create_review(
 @router.get("/tutors/{tutor_id}", response_model=TutorReviewsResponse)
 def tutor_reviews(
     tutor_id: int,
+    stars: int | None = Query(default=None, ge=1, le=5),
+    sort: Literal["newest", "highest", "lowest"] = "newest",
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    return review_service.tutor_reviews(db, tutor_id)
+    return review_service.tutor_reviews(db, tutor_id, stars, sort)

@@ -35,3 +35,22 @@ def review_problem(
         return "You already reviewed this session"
 
     return None
+REVIEW_SORTS = ("newest", "highest", "lowest")
+
+
+def filter_and_sort_reviews(
+    reviews: list[dict], stars: int | None = None, sort: str = "newest"
+) -> list[dict]:
+    """Keep only reviews with `stars` (if given), then order them.
+
+    newest  : latest first (higher review_id = newer)
+    highest : 5 stars first, newest first among equal ratings
+    lowest  : 1 star first, newest first among equal ratings
+    """
+    items = [r for r in reviews if stars is None or r["rating"] == stars]
+
+    if sort == "highest":
+        return sorted(items, key=lambda r: (-r["rating"], -r["review_id"]))
+    if sort == "lowest":
+        return sorted(items, key=lambda r: (r["rating"], -r["review_id"]))
+    return sorted(items, key=lambda r: -r["review_id"])
