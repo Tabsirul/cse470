@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 
 PRODID = "-//StudyBuddy//Campus Peer Tutoring//EN"
 
-# Session times in the database have no time zone, so we say they are Dhaka time.
 TIMEZONE_BLOCK = [
     "BEGIN:VTIMEZONE",
     "TZID:Asia/Dhaka",
@@ -55,12 +54,17 @@ def build_event(
     starts_at: datetime,
     duration_minutes: int,
     stamp: datetime,
+    cancelled: bool = False,
 ) -> list[str]:
     ends_at = starts_at + timedelta(minutes=duration_minutes)
+    if cancelled:
+        title = f"Cancelled: {title}"
     return [
         "BEGIN:VEVENT",
         f"UID:session-{slot_id}@studybuddy.local",
         f"DTSTAMP:{format_utc(stamp)}",
+        f"SEQUENCE:{1 if cancelled else 0}",
+        f"STATUS:{'CANCELLED' if cancelled else 'CONFIRMED'}",
         f"DTSTART;TZID=Asia/Dhaka:{format_local(starts_at)}",
         f"DTEND;TZID=Asia/Dhaka:{format_local(ends_at)}",
         f"SUMMARY:{escape_text(title)}",
