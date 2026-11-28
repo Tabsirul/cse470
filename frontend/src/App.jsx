@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import CalendarSyncView from "./views/CalendarSyncView";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginView from "./views/LoginView";
 import RegisterView from "./views/RegisterView";
@@ -98,6 +99,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <TutorReviewsView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/calendar"
+            element={
+              <ProtectedRoute>
+                <CalendarSyncView />
               </ProtectedRoute>
             }
           />
