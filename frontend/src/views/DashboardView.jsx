@@ -7,17 +7,15 @@ const LINKS = {
     { to: "/sessions", title: "Book a session", text: "Book, pay for and review sessions." },
     { to: "/payments", title: "My payments", text: "See held, released and refunded payments." },
     { to: "/issues", title: "Report an Issue", text: "Report a missed appointment, late arrival, or session problem." },
+    { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
   ],
   tutor: [
     { to: "/profile", title: "My tutor profile", text: "Set your price and introduction." },
     { to: "/my-slots", title: "My session slots", text: "Offer one-to-one or group sessions." },
     { to: "/earnings", title: "My earnings", text: "See what you earned and what is waiting." },
     { to: "REVIEWS", title: "My reviews", text: "See your rating and comments." },
-    {
-      to: "/verify",
-      title: "Tutor course verification",
-      text: "Apply to tutor a course with your grade.",
-    },
+    { to: "/verify", title: "Tutor course verification", text: "Apply to tutor a course with your grade."},
+    { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
   ],
   admin: [
     {
@@ -31,6 +29,7 @@ const LINKS = {
       title: "Dispute arbitration",
       text: "Review session logs, attendance proofs, and resolve payment holds or refunds.",
     },
+    { to: "/verify", title: "Tutor course verification", text: "Review applications and set grade rules."},
   ],
 };
 

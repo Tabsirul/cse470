@@ -10,12 +10,14 @@ export default function TutorReviewsView() {
   const { tutorId } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+  const [stars, setStars] = useState(null); // null = all ratings
+  const [sort, setSort] = useState("newest");
 
   useEffect(() => {
-    getTutorReviews(token, tutorId)
+    getTutorReviews(token, tutorId, { stars, sort })
       .then(setData)
       .catch((err) => setError(err.message));
-  }, [token, tutorId]);
+  }, [token, tutorId, stars, sort]);
 
   return (
     <div className="page">
@@ -55,6 +57,43 @@ export default function TutorReviewsView() {
               </>
             )}
           </div>
+                    {data.count > 0 && (
+            <div className="filters">
+              <div className="chips">
+                <button
+                  type="button"
+                  className={stars === null ? "chip active" : "chip"}
+                  onClick={() => setStars(null)}
+                >
+                  All
+                </button>
+                {[5, 4, 3, 2, 1].map((star) => (
+                  <button
+                    type="button"
+                    key={star}
+                    className={stars === star ? "chip active" : "chip"}
+                    onClick={() => setStars(star)}
+                  >
+                    {star}★
+                  </button>
+                ))}
+              </div>
+              <label className="muted">
+                Sort by{" "}
+                <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                  <option value="newest">Newest</option>
+                  <option value="highest">Highest rating</option>
+                  <option value="lowest">Lowest rating</option>
+                </select>
+              </label>
+              <span className="muted">
+                Showing {data.shown} of {data.count}
+              </span>
+            </div>
+          )}
+          {data.count > 0 && data.shown === 0 && (
+            <p className="muted">No {stars}-star reviews.</p>
+          )}
           {data.reviews.length > 0 && (
             <div className="panel">
               {data.reviews.map((review) => (

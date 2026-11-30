@@ -1,6 +1,11 @@
 import pytest
 
-from app.services.review_rules import average_rating, review_problem, star_counts
+from app.services.review_rules import (
+    average_rating,
+    filter_and_sort_reviews,
+    review_problem,
+    star_counts,
+)
 
 
 # ---------- average_rating ----------
@@ -102,3 +107,49 @@ def test_not_completed_is_reported_before_unpaid():
 
 def test_unpaid_is_reported_before_already_reviewed():
     assert problem(payment_status="held", already_reviewed=True) == "Only students who paid can review"
+# ---------- filter_and_sort_reviews ----------
+
+REVIEWS = [
+    {"review_id": 1, "rating": 5},
+    {"review_id": 2, "rating": 3},
+    {"review_id": 3, "rating": 5},
+    {"review_id": 4, "rating": 1},
+]
+
+
+def ids(reviews):
+    return [r["review_id"] for r in reviews]
+
+
+def test_default_is_newest_first_and_keeps_everything():
+    assert ids(filter_and_sort_reviews(REVIEWS)) == [4, 3, 2, 1]
+
+
+def test_filter_by_stars_keeps_only_that_rating():
+    assert ids(filter_and_sort_reviews(REVIEWS, stars=5)) == [3, 1]
+
+
+def test_filter_with_no_match_gives_empty_list():
+    assert filter_and_sort_reviews(REVIEWS, stars=2) == []
+
+
+def test_highest_sorts_five_stars_first_newest_within_a_rating():
+    assert ids(filter_and_sort_reviews(REVIEWS, sort="highest")) == [3, 1, 2, 4]
+
+
+def test_lowest_sorts_one_star_first_newest_within_a_rating():
+    assert ids(filter_and_sort_reviews(REVIEWS, sort="lowest")) == [4, 2, 3, 1]
+
+
+def test_filter_and_sort_work_together():
+    assert ids(filter_and_sort_reviews(REVIEWS, stars=5, sort="lowest")) == [3, 1]
+
+
+def test_original_list_is_not_changed():
+    before = list(REVIEWS)
+    filter_and_sort_reviews(REVIEWS, sort="highest")
+    assert REVIEWS == before
+
+
+def test_unknown_sort_falls_back_to_newest():
+    assert ids(filter_and_sort_reviews(REVIEWS, sort="nonsense")) == [4, 3, 2, 1]

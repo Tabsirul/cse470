@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 
 from app.controllers import (
     auth_controller,
+    calendar_controller,
     course_controller,
     dispute_controller,  
     health_controller,
@@ -49,3 +50,4 @@ app.include_router(session_controller.router)
 app.include_router(payment_controller.router)
 app.include_router(review_controller.router)
 app.include_router(dispute_controller.router) 
+app.include_router(calendar_controller.router)
