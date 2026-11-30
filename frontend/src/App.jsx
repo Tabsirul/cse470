@@ -14,7 +14,8 @@ import PaymentsView from "./views/PaymentsView";
 import TutorEarningsView from "./views/TutorEarningsView";
 import TutorReviewsView from "./views/TutorReviewsView";
 import IssueReportView from "./views/IssueReportView";
-import DisputeArbitrationView from "./views/DisputeArbitrationView"; // <-- added
+import DisputeArbitrationView from "./views/DisputeArbitrationView";
+import WaitlistQueueView from "./views/WaitlistQueueView";
 
 export default function App() {
   return (
@@ -39,12 +40,19 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          {/* <-- added */}
           <Route
             path="/disputes"
             element={
               <ProtectedRoute>
                 <DisputeArbitrationView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/waitlist"
+            element={
+              <ProtectedRoute>
+                <WaitlistQueueView />
               </ProtectedRoute>
             }
           />

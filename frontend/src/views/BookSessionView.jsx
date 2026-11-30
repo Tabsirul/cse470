@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getCourses } from "../api/verifyApi";
 import { bookSlot, cancelBooking, getMyBookings, getOpenSlots } from "../api/sessionApi";
+import { getMyWaitlist, joinWaitlist, leaveWaitlist } from "../api/waitlistApi";
 import { payBooking } from "../api/paymentApi";
 import { createReview } from "../api/reviewApi";
 import Stars from "../components/Stars";
@@ -16,6 +17,7 @@ export default function BookSessionView() {
   const [course, setCourse] = useState(searchParams.get("course") ?? "");
   const [slots, setSlots] = useState([]);
   const [bookings, setBookings] = useState([]);
+  const [waitlist, setWaitlist] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [payingId, setPayingId] = useState(null); // which booking has the pay form open
@@ -27,12 +29,14 @@ export default function BookSessionView() {
 
   const load = useCallback(async () => {
     try {
-      const [openSlots, myBookings] = await Promise.all([
+      const [openSlots, myBookings, myWaitlist] = await Promise.all([
         getOpenSlots(token, course),
         getMyBookings(token),
+        getMyWaitlist(token),
       ]);
       setSlots(openSlots);
       setBookings(myBookings);
+      setWaitlist(myWaitlist);
     } catch (err) {
       setError(err.message);
     }
@@ -57,7 +61,7 @@ export default function BookSessionView() {
     } catch (err) {
       setError(err.message);
     }
-    await load(); // always refresh, so the seat counts are up to date
+    await load(); // always refresh, so the seat counts and waitlist positions are up to date
   }
 
   async function handlePay(event, bookingId) {
@@ -103,14 +107,38 @@ export default function BookSessionView() {
     bookings.filter((b) => b.status === "booked").map((b) => b.slot.slot_id),
   );
 
+  const activeWaitlistBySlotId = new Map(
+    waitlist.filter((w) => w.status === "waiting").map((w) => [w.slot_id, w]),
+  );
+
+  const promotedUnpaid = waitlist.filter(
+    (w) =>
+      w.status === "promoted" &&
+      bookings.some(
+        (b) =>
+          b.slot.slot_id === w.slot_id &&
+          b.status === "booked" &&
+          b.slot.status === "open" &&
+          (b.payment_status === null || b.payment_status === "refunded"),
+      ),
+  );
+
   return (
     <div className="page">
       <p>
-        <Link to="/dashboard">&larr; Back to dashboard</Link>
+        <Link to="/dashboard">&larr; Back to dashboard</Link> &middot;{" "}
+        <Link to="/waitlist">My waitlist queue ({activeWaitlistBySlotId.size})</Link>
       </p>
       <h1>Book a session</h1>
       {error && <p className="error">{error}</p>}
       {message && <p className="success">{message}</p>}
+      {promotedUnpaid.length > 0 && (
+        <p className="success">
+          You were automatically promoted from the waitlist for{" "}
+          {promotedUnpaid.map((w) => w.slot.course_code).join(", ")}! Complete payment under My
+          bookings below.
+        </p>
+      )}
 
       <div className="panel">
         <h2>My bookings</h2>
@@ -243,6 +271,7 @@ export default function BookSessionView() {
         ) : (
           slots.map((slot) => {
             const mine = myLiveSlotIds.has(slot.slot_id);
+            const waitEntry = activeWaitlistBySlotId.get(slot.slot_id);
             return (
               <div className="result" key={slot.slot_id}>
                 <div>
@@ -255,17 +284,43 @@ export default function BookSessionView() {
                     {slot.capacity} seats free &middot; {slot.price} taka
                   </p>
                 </div>
-                {mine ? (
-                  <span className="muted">Booked</span>
-                ) : (
-                  <button
-                    className="small"
-                    disabled={slot.seats_left === 0}
-                    onClick={() => handleAction(bookSlot, slot.slot_id, "Session booked")}
-                  >
-                    {slot.seats_left === 0 ? "Full" : "Book"}
-                  </button>
-                )}
+                <div className="actions">
+                  {mine ? (
+                    <span className="muted">Booked</span>
+                  ) : slot.seats_left > 0 ? (
+                    <button
+                      className="small"
+                      onClick={() => handleAction(bookSlot, slot.slot_id, "Session booked")}
+                    >
+                      Book
+                    </button>
+                  ) : waitEntry ? (
+                    <>
+                      <span className="muted">Waitlisted (#{waitEntry.position})</span>
+                      <button
+                        className="small danger"
+                        onClick={() =>
+                          handleAction(leaveWaitlist, waitEntry.entry_id, "Left waitlist")
+                        }
+                      >
+                        Leave
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      className="small secondary"
+                      onClick={() =>
+                        handleAction(
+                          joinWaitlist,
+                          slot.slot_id,
+                          "Joined waitlist — you will be promoted automatically if a seat opens",
+                        )
+                      }
+                    >
+                      Join waitlist
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })

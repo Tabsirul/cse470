@@ -11,6 +11,7 @@ from app.models.session_slot import SessionSlot
 from app.models.tutor_course import TutorCourse
 from app.models.tutor_profile import TutorProfile
 from app.models.user import User
+from app.services import payment_service, waitlist_service
 from app.services.booking_rules import (
     MIN_CANCEL_HOURS,
     booking_problem,
@@ -18,7 +19,6 @@ from app.services.booking_rules import (
     seats_left,
     slots_overlap,
 )
-from app.services import payment_service
 from app.services.errors import ConflictError, NotFoundError
 
 
@@ -186,6 +186,7 @@ def cancel_slot(db: Session, tutor: User, slot_id: int) -> dict:
     ):
         booking.status = "cancelled"
         payment_service.refund_held_for_booking(db, booking.id)
+    waitlist_service.close_waitlist_for_slot(db, slot.id, "cancelled")
     db.commit()
     return _one_slot_response(db, slot.id)
 
@@ -198,6 +199,7 @@ def complete_slot(db: Session, tutor: User, slot_id: int) -> dict:
         raise ConflictError("Nobody booked this session")
     slot.status = "completed"
     payment_service.release_for_slot(db, slot.id)  # pay the tutor
+    waitlist_service.close_waitlist_for_slot(db, slot.id, "expired")
     db.commit()
     return _one_slot_response(db, slot.id)
 
@@ -284,13 +286,20 @@ def cancel_booking(db: Session, student: User, booking_id: int) -> dict:
         raise NotFoundError("Booking not found")
     if booking.status != "booked":
         raise ConflictError("This booking is already cancelled")
-    slot = db.get(SessionSlot, booking.slot_id)
+
+    # Lock the slot row so seat release + waitlist promotion happen atomically
+    slot = db.scalar(
+        select(SessionSlot).where(SessionSlot.id == booking.slot_id).with_for_update()
+    )
     now = datetime.now()
     if not can_cancel(slot.starts_at, now):
         raise ConflictError(
             f"Too late to cancel: cancel at least {MIN_CANCEL_HOURS} hours before the start"
         )
+
     booking.status = "cancelled"
     payment_service.refund_held_for_booking(db, booking.id)  # money back, same commit
+    db.flush()  # ensure freed seat is visible before checking capacity
+    waitlist_service.promote_next_waitlisted(db, slot, now)
     db.commit()
     return _booking_response(db, booking, now)
