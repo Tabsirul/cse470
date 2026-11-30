@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -19,6 +18,17 @@ const LINKS = {
     { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
   ],
   admin: [
+    {
+      to: "/verify",
+      title: "Tutor course verification",
+      text: "Review applications and set grade rules.",
+    },
+    // <-- added
+    {
+      to: "/disputes",
+      title: "Dispute arbitration",
+      text: "Review session logs, attendance proofs, and resolve payment holds or refunds.",
+    },
     { to: "/verify", title: "Tutor course verification", text: "Review applications and set grade rules."},
   ],
 };

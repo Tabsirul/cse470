@@ -13,7 +13,8 @@ import BookSessionView from "./views/BookSessionView";
 import PaymentsView from "./views/PaymentsView";
 import TutorEarningsView from "./views/TutorEarningsView";
 import TutorReviewsView from "./views/TutorReviewsView";
-import IssueReportView from './views/IssueReportView';
+import IssueReportView from "./views/IssueReportView";
+import DisputeArbitrationView from "./views/DisputeArbitrationView"; // <-- added
 
 export default function App() {
   return (
@@ -29,16 +30,24 @@ export default function App() {
                 <DashboardView />
               </ProtectedRoute>
             }
-            />
-          
-          <Route 
-            path="/issues" 
+          />
+          <Route
+            path="/issues"
             element={
               <ProtectedRoute>
                 <IssueReportView />
               </ProtectedRoute>
-            } 
-            />  
+            }
+          />
+          {/* <-- added */}
+          <Route
+            path="/disputes"
+            element={
+              <ProtectedRoute>
+                <DisputeArbitrationView />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/verify"
             element={
@@ -79,7 +88,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-                    <Route
+          <Route
             path="/payments"
             element={
               <ProtectedRoute>
@@ -94,7 +103,8 @@ export default function App() {
                 <TutorEarningsView />
               </ProtectedRoute>
             }
-          />          <Route
+          />
+          <Route
             path="/tutors/:tutorId/reviews"
             element={
               <ProtectedRoute>
