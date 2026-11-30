@@ -18,3 +18,9 @@ class Dispute(Base):
     description: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(20), default="pending")  # pending / reviewing / escalated / resolved
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    # Feature 20: Admin arbitration fields
+    resolution_action: Mapped[str | None] = mapped_column(String(30), nullable=True)  # refund_student / no_show_refund / release_payment / dismiss
+    admin_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    resolved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

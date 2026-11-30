@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from app.controllers import (
     auth_controller,
     course_controller,
+    dispute_controller,  
     health_controller,
     payment_controller,
     review_controller,
@@ -20,9 +21,9 @@ app = FastAPI(title="StudyBuddy API")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-],
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -47,3 +48,4 @@ app.include_router(issue_router)
 app.include_router(session_controller.router)
 app.include_router(payment_controller.router)
 app.include_router(review_controller.router)
+app.include_router(dispute_controller.router) 
