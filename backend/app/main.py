@@ -6,13 +6,14 @@ from app.controllers import (
     auth_controller,
     calendar_controller,
     course_controller,
-    dispute_controller,  
+    dispute_controller,
     health_controller,
     payment_controller,
     review_controller,
     session_controller,
     tutor_controller,
     verify_controller,
+    waitlist_controller,
 )
 from app.controllers.issue_controller import router as issue_router
 from app.services.errors import ConflictError, NotFoundError
@@ -49,5 +50,6 @@ app.include_router(issue_router)
 app.include_router(session_controller.router)
 app.include_router(payment_controller.router)
 app.include_router(review_controller.router)
-app.include_router(dispute_controller.router) 
+app.include_router(dispute_controller.router)
 app.include_router(calendar_controller.router)
+app.include_router(waitlist_controller.router)
