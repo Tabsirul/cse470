@@ -131,15 +131,24 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
+
+                    <Route
             path="/badges"
             element={
               <ProtectedRoute>
                 <TutorBadgeView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/analytics"
             element={
               <ProtectedRoute>
                 <AdminAnalyticsView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/materials"
             element={
               <ProtectedRoute>
@@ -147,6 +156,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </AuthProvider>

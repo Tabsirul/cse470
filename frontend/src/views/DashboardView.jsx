@@ -38,15 +38,16 @@ const LINKS = {
     { 
       to: "/materials", title: "Study materials", text: "Review, update or remove uploaded study materials." 
     },
-    {
-      to: "/badges",
-      title: "Tutor leaderboard",
-      text: "Tutors ranked by their badge in each course.",
-    },
-      to: "/analytics",
-      title: "Learning trend analytics",
-      text: "Charts of subject demand, peak study hours and tutor earnings.",
-    },
+      {
+        to: "/badges",
+        title: "Tutor leaderboard",
+        text: "Tutors ranked by their badge in each course.",
+      },
+      {
+        to: "/analytics",
+        title: "Learning trend analytics",
+        text: "Charts of subject demand, peak study hours and tutor earnings.",
+      },
 
   ],
 };
