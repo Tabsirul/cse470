@@ -16,6 +16,7 @@ import TutorReviewsView from "./views/TutorReviewsView";
 import IssueReportView from "./views/IssueReportView";
 import DisputeArbitrationView from "./views/DisputeArbitrationView";
 import WaitlistQueueView from "./views/WaitlistQueueView";
+import TutorBadgeView from "./views/TutorBadgeView";
 
 export default function App() {
   return (
@@ -125,6 +126,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <CalendarSyncView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/badges"
+            element={
+              <ProtectedRoute>
+                <TutorBadgeView />
               </ProtectedRoute>
             }
           />

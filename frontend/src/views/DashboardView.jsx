@@ -9,6 +9,7 @@ const LINKS = {
     { to: "/payments", title: "My payments", text: "See held, released and refunded payments." },
     { to: "/issues", title: "Report an Issue", text: "Report a missed appointment, late arrival, or session problem." },
     { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
+    { to: "/badges", title: "Tutor badges", text: "See the badge each tutor earned in each course." },
   ],
   tutor: [
     { to: "/profile", title: "My tutor profile", text: "Set your price and introduction." },
@@ -18,6 +19,7 @@ const LINKS = {
     { to: "REVIEWS", title: "My reviews", text: "See your rating and comments." },
     { to: "/verify", title: "Tutor course verification", text: "Apply to tutor a course with your grade." },
     { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
+    { to: "/badges", title: "My badges", text: "Your badge in each course and what you need for the next one." },
   ],
   admin: [
     {
@@ -29,6 +31,11 @@ const LINKS = {
       to: "/disputes",
       title: "Dispute arbitration",
       text: "Review session logs, attendance proofs, and resolve payment holds or refunds.",
+    },
+    {
+      to: "/badges",
+      title: "Tutor leaderboard",
+      text: "Tutors ranked by their badge in each course.",
     },
   ],
 };
