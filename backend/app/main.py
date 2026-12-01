@@ -8,6 +8,7 @@ from app.controllers import (
     course_controller,
     dispute_controller,
     health_controller,
+    material_controller,
     payment_controller,
     review_controller,
     session_controller,
@@ -53,3 +54,4 @@ app.include_router(review_controller.router)
 app.include_router(dispute_controller.router)
 app.include_router(calendar_controller.router)
 app.include_router(waitlist_controller.router)
+app.include_router(material_controller.router)
