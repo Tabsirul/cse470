@@ -10,6 +10,7 @@ const LINKS = {
     { to: "/issues", title: "Report an Issue", text: "Report a missed appointment, late arrival, or session problem." },
     { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
     { to: "/badges", title: "Tutor badges", text: "See the badge each tutor earned in each course." },
+    { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
   ],
   tutor: [
     { to: "/profile", title: "My tutor profile", text: "Set your price and introduction." },
@@ -20,6 +21,7 @@ const LINKS = {
     { to: "/verify", title: "Tutor course verification", text: "Apply to tutor a course with your grade." },
     { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
     { to: "/badges", title: "My badges", text: "Your badge in each course and what you need for the next one." },
+    { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
   ],
   admin: [
     {
@@ -31,12 +33,21 @@ const LINKS = {
       to: "/disputes",
       title: "Dispute arbitration",
       text: "Review session logs, attendance proofs, and resolve payment holds or refunds.",
+    },    
+    
+    { 
+      to: "/materials", title: "Study materials", text: "Review, update or remove uploaded study materials." 
     },
     {
       to: "/badges",
       title: "Tutor leaderboard",
       text: "Tutors ranked by their badge in each course.",
     },
+      to: "/analytics",
+      title: "Learning trend analytics",
+      text: "Charts of subject demand, peak study hours and tutor earnings.",
+    },
+
   ],
 };
 
