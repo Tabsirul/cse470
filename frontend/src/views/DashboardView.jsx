@@ -30,6 +30,11 @@ const LINKS = {
       title: "Dispute arbitration",
       text: "Review session logs, attendance proofs, and resolve payment holds or refunds.",
     },
+    {
+      to: "/analytics",
+      title: "Learning trend analytics",
+      text: "Charts of subject demand, peak study hours and tutor earnings.",
+    },
   ],
 };
 
