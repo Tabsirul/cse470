@@ -16,6 +16,7 @@ import TutorReviewsView from "./views/TutorReviewsView";
 import IssueReportView from "./views/IssueReportView";
 import DisputeArbitrationView from "./views/DisputeArbitrationView";
 import WaitlistQueueView from "./views/WaitlistQueueView";
+import AdminAnalyticsView from "./views/AdminAnalyticsView";
 import MaterialHubView from "./views/MaterialHubView";
 
 export default function App() {
@@ -130,6 +131,10 @@ export default function App() {
             }
           />
           <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute>
+                <AdminAnalyticsView />
             path="/materials"
             element={
               <ProtectedRoute>

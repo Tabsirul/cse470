@@ -36,6 +36,11 @@ const LINKS = {
     { 
       to: "/materials", title: "Study materials", text: "Review, update or remove uploaded study materials." 
     },
+    {
+      to: "/analytics",
+      title: "Learning trend analytics",
+      text: "Charts of subject demand, peak study hours and tutor earnings.",
+    },
 
   ],
 };
