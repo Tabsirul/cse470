@@ -10,3 +10,4 @@ from app.models.payment import Payment
 from app.models.review import Review
 from app.models.dispute import Dispute
 from app.models.material import Material, MaterialVersion
+from app.models.waitlist import WaitlistEntry
