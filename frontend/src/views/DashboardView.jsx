@@ -5,6 +5,7 @@ const LINKS = {
   student: [
     { to: "/find-tutor", title: "Find a tutor", text: "Search by course, budget and rating." },
     { to: "/sessions", title: "Book a session", text: "Book, pay for and review sessions." },
+    { to: "/roadmaps", title: "AI Exam Roadmaps", text: "Generate personalized syllabus study plans and track your prep." },
     { to: "/waitlist", title: "My waitlist", text: "Track your queue position for full sessions." },
     { to: "/payments", title: "My payments", text: "See held, released and refunded payments." },
     { to: "/issues", title: "Report an Issue", text: "Report a missed appointment, late arrival, or session problem." },
@@ -33,22 +34,22 @@ const LINKS = {
       to: "/disputes",
       title: "Dispute arbitration",
       text: "Review session logs, attendance proofs, and resolve payment holds or refunds.",
-    },    
-    
-    { 
-      to: "/materials", title: "Study materials", text: "Review, update or remove uploaded study materials." 
     },
-      {
-        to: "/badges",
-        title: "Tutor leaderboard",
-        text: "Tutors ranked by their badge in each course.",
-      },
-      {
-        to: "/analytics",
-        title: "Learning trend analytics",
-        text: "Charts of subject demand, peak study hours and tutor earnings.",
-      },
-
+    {
+      to: "/materials",
+      title: "Study materials",
+      text: "Review, update or remove uploaded study materials.",
+    },
+    {
+      to: "/badges",
+      title: "Tutor leaderboard",
+      text: "Tutors ranked by their badge in each course.",
+    },
+    {
+      to: "/analytics",
+      title: "Learning trend analytics",
+      text: "Charts of subject demand, peak study hours and tutor earnings.",
+    },
   ],
 };
 
