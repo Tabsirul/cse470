@@ -19,6 +19,7 @@ import WaitlistQueueView from "./views/WaitlistQueueView";
 import TutorBadgeView from "./views/TutorBadgeView";
 import AdminAnalyticsView from "./views/AdminAnalyticsView";
 import MaterialHubView from "./views/MaterialHubView";
+import ExamRoadmapView from "./views/ExamRoadmapView";
 
 export default function App() {
   return (
@@ -131,8 +132,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-
-                    <Route
+          <Route
             path="/badges"
             element={
               <ProtectedRoute>
@@ -153,6 +153,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <MaterialHubView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/roadmaps"
+            element={
+              <ProtectedRoute>
+                <ExamRoadmapView />
               </ProtectedRoute>
             }
           />

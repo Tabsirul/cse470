@@ -13,6 +13,7 @@ from app.controllers import (
     material_controller,
     payment_controller,
     review_controller,
+    roadmap_controller,
     session_controller,
     tutor_controller,
     verify_controller,
@@ -59,3 +60,4 @@ app.include_router(waitlist_controller.router)
 app.include_router(badge_controller.router)
 app.include_router(analytics_controller.router)
 app.include_router(material_controller.router)
+app.include_router(roadmap_controller.router)
