@@ -8,6 +8,7 @@ from app.models.session_slot import SessionSlot
 from app.models.booking import Booking
 from app.models.payment import Payment
 from app.models.review import Review
+from app.models.review_sentiment import ReviewSentiment
 from app.models.dispute import Dispute
 from app.models.material import Material, MaterialVersion
 from app.models.waitlist import WaitlistEntry

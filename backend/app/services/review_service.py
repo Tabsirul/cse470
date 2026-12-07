@@ -8,6 +8,7 @@ from app.models.review import Review
 from app.models.session_slot import SessionSlot
 from app.models.user import User
 from app.services.errors import ConflictError, NotFoundError
+from app.services.nlp_service import upsert_review_sentiment
 from app.services.review_rules import (
     average_rating,
     filter_and_sort_reviews,
@@ -19,7 +20,6 @@ from app.services.review_rules import (
 def create_review(
     db: Session, student: User, booking_id: int, rating: int, comment: str | None
 ) -> dict:
-    # lock the booking row, so a double click cannot create two reviews
     booking = db.scalar(select(Booking).where(Booking.id == booking_id).with_for_update())
     if booking is None or booking.student_id != student.id:
         raise NotFoundError("Booking not found")
@@ -47,12 +47,13 @@ def create_review(
         comment=comment,
     )
     db.add(review)
+    db.flush()
+    upsert_review_sentiment(db, review)
     db.commit()
     return {"review_id": review.id, "rating": review.rating}
 
 
 def rating_stats(db: Session, tutor_ids: list[int]) -> dict[int, tuple[float, int]]:
-    """tutor id -> (average stars, number of reviews). Tutors with no reviews are left out."""
     if not tutor_ids:
         return {}
     rows = db.execute(
@@ -95,7 +96,6 @@ def tutor_reviews(
         for review, name, course_code in rows
     ]
     shown = filter_and_sort_reviews(items, stars, sort)
-    # average, count and stars always describe ALL reviews; only the list is filtered
     return {
         "tutor_id": tutor.id,
         "tutor_name": tutor.name,
