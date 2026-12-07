@@ -50,6 +50,11 @@ const LINKS = {
       title: "Learning trend analytics",
       text: "Charts of subject demand, peak study hours and tutor earnings.",
     },
+    {
+      to: "/sentiments",
+      title: "Review sentiment",
+      text: "Helpfulness and clarity scores worked out from student reviews.",
+    },
   ],
 };
 
