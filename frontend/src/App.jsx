@@ -21,6 +21,7 @@ import AdminAnalyticsView from "./views/AdminAnalyticsView";
 import MaterialHubView from "./views/MaterialHubView";
 import ExamRoadmapView from "./views/ExamRoadmapView";
 import SentimentDashboardView from "./views/SentimentDashboardView";
+import CampusMapView from "./views/CampusMapView";
 
 export default function App() {
   return (
@@ -170,6 +171,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <SentimentDashboardView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/campus-map"
+            element={
+              <ProtectedRoute>
+                <CampusMapView />
               </ProtectedRoute>
             }
           />

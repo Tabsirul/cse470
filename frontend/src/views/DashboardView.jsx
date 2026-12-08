@@ -12,6 +12,7 @@ const LINKS = {
     { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
     { to: "/badges", title: "Tutor badges", text: "See the badge each tutor earned in each course." },
     { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
+    { to: "/campus-map", title: "Campus study spots", text: "Find study zones, library rooms and coffee shops on a map." },
   ],
   tutor: [
     { to: "/profile", title: "My tutor profile", text: "Set your price and introduction." },
@@ -23,6 +24,7 @@ const LINKS = {
     { to: "/calendar", title: "Add to calendar", text: "Download your sessions as a calendar file." },
     { to: "/badges", title: "My badges", text: "Your badge in each course and what you need for the next one." },
     { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
+    { to: "/campus-map", title: "Campus study spots", text: "Find study zones, library rooms and coffee shops on a map." },
   ],
   admin: [
     {

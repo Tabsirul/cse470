@@ -19,6 +19,7 @@ from app.controllers import (
     verify_controller,
     waitlist_controller,
     nlp_controller,
+    map_controller,
 )
 from app.controllers.issue_controller import router as issue_router
 from app.services.errors import ConflictError, NotFoundError
@@ -63,3 +64,4 @@ app.include_router(analytics_controller.router)
 app.include_router(material_controller.router)
 app.include_router(roadmap_controller.router)
 app.include_router(nlp_controller.router)
+app.include_router(map_controller.router)

@@ -13,3 +13,4 @@ from app.models.dispute import Dispute
 from app.models.material import Material, MaterialVersion
 from app.models.waitlist import WaitlistEntry
 from app.models.exam_roadmap import ExamRoadmap
+from app.models.study_spot import StudySpot

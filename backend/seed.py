@@ -17,6 +17,7 @@ from sqlalchemy.engine import make_url
 from app.database import SessionLocal, engine
 from app.models.course import Course
 from app.models.syllabus import Syllabus
+from app.models.study_spot import StudySpot
 from app.models.prerequisite import Prerequisite
 from app.models.tutor_course import TutorCourse
 from app.models.tutor_profile import TutorProfile
@@ -41,6 +42,19 @@ SYLLABI = [
         "Use case modelling, class diagrams, project proposal",
         "Git and GitHub, unit testing, REST API with FastAPI",
     ),
+]
+CAMPUS_LAT = 23.78
+CAMPUS_LNG = 90.41
+
+# name, kind, description, opening hours, rooms total, rooms free, degrees north, degrees east
+# (0.001 degrees is about 110 metres). All of this is sample data.
+STUDY_SPOTS = [
+    ("Library Group Study Rooms", "library_room", "Rooms for groups of 3 to 6.", "8:00 - 20:00", 6, 2, 0.0008, -0.0012),
+    ("Library Private Study Pods", "library_room", "Quiet pods for one person.", "8:00 - 20:00", 4, 0, 0.0006, -0.0009),
+    ("Block A Study Zone", "study_zone", "Open tables near the classrooms.", "7:30 - 21:00", 0, 0, 0.0010, 0.0006),
+    ("Courtyard Study Corner", "study_zone", "Outdoor benches with shade.", "7:00 - 18:00", 0, 0, 0.0000, 0.0000),
+    ("Campus Coffee Corner", "coffee_shop", "Coffee and snacks, fast wifi.", "9:00 - 19:00", 0, 0, -0.0006, 0.0010),
+    ("Food Court Cafe", "coffee_shop", "Tea, coffee and light meals.", "8:00 - 20:00", 0, 0, -0.0010, 0.0004),
 ]
 
 DEMO_PASSWORD = "password123"
@@ -85,6 +99,24 @@ def seed_syllabi(db) -> None:
                 )
             )
             print(f"  added syllabus for {code}")
+    db.commit()
+
+def seed_study_spots(db) -> None:
+    for name, kind, description, hours, total, free, north, east in STUDY_SPOTS:
+        if db.scalar(select(StudySpot).where(StudySpot.name == name)) is None:
+            db.add(
+                StudySpot(
+                    name=name,
+                    kind=kind,
+                    description=description,
+                    opening_hours=hours,
+                    rooms_total=total,
+                    rooms_free=free,
+                    latitude=round(CAMPUS_LAT + north, 6),
+                    longitude=round(CAMPUS_LNG + east, 6),
+                )
+            )
+            print(f"  added study spot {name}")
     db.commit()
 
 def seed_demo(db) -> None:
@@ -134,6 +166,8 @@ def main() -> None:
         seed_courses(db)
         print("Syllabi:")
         seed_syllabi(db)
+        print("Study spots:")
+        seed_study_spots(db)
         if demo:
             print("Demo accounts:")
             seed_demo(db)
