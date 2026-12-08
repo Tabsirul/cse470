@@ -20,6 +20,7 @@ import TutorBadgeView from "./views/TutorBadgeView";
 import AdminAnalyticsView from "./views/AdminAnalyticsView";
 import MaterialHubView from "./views/MaterialHubView";
 import ExamRoadmapView from "./views/ExamRoadmapView";
+import SentimentDashboardView from "./views/SentimentDashboardView";
 
 export default function App() {
   return (
@@ -161,6 +162,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ExamRoadmapView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/sentiments"
+            element={
+              <ProtectedRoute>
+                <SentimentDashboardView />
               </ProtectedRoute>
             }
           />
