@@ -13,6 +13,7 @@ const LINKS = {
     { to: "/badges", title: "Tutor badges", text: "See the badge each tutor earned in each course." },
     { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
     { to: "/campus-map", title: "Campus study spots", text: "Find study zones, library rooms and coffee shops on a map." },
+    { to: "/chat", title: "Messages", text: "Chat with the tutors of sessions you booked." },
   ],
   tutor: [
     { to: "/profile", title: "My tutor profile", text: "Set your price and introduction." },
@@ -25,6 +26,7 @@ const LINKS = {
     { to: "/badges", title: "My badges", text: "Your badge in each course and what you need for the next one." },
     { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
     { to: "/campus-map", title: "Campus study spots", text: "Find study zones, library rooms and coffee shops on a map." },
+    { to: "/chat", title: "Messages", text: "Chat with students who booked your sessions." },
   ],
   admin: [
     {

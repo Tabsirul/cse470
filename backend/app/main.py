@@ -7,6 +7,7 @@ from app.controllers import (
     auth_controller,
     badge_controller,
     calendar_controller,
+    chat_controller,
     course_controller,
     dispute_controller,
     health_controller,
@@ -65,3 +66,4 @@ app.include_router(material_controller.router)
 app.include_router(roadmap_controller.router)
 app.include_router(nlp_controller.router)
 app.include_router(map_controller.router)
+app.include_router(chat_controller.router)
