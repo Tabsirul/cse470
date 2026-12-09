@@ -2,7 +2,12 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from app.services.payment_rules import next_status, payment_problem, split_payment
+from app.services.payment_rules import (
+    next_status,
+    payment_problem,
+    spending_summary,
+    split_payment,
+)
 
 NOW = datetime(2026, 11, 9, 12, 0)
 LATER = NOW + timedelta(days=1)
@@ -116,3 +121,45 @@ def test_cancelled_is_reported_first():
 
 def test_started_is_reported_before_already_paid():
     assert problem(starts_at=NOW, already_paid=True) == "Session already started"
+# ---------- spending_summary ----------
+
+def pay(amount, status):
+    return {"amount": amount, "status": status}
+
+
+def test_summary_of_no_payments_is_all_zero():
+    assert spending_summary([]) == {
+        "held": 0,
+        "released": 0,
+        "refunded": 0,
+        "total_spent": 0,
+        "payment_count": 0,
+    }
+
+
+def test_summary_adds_up_each_status_separately():
+    result = spending_summary([pay(300, "held"), pay(500, "released"), pay(200, "refunded")])
+    assert result["held"] == 300
+    assert result["released"] == 500
+    assert result["refunded"] == 200
+
+
+def test_total_spent_is_held_plus_released_not_refunded():
+    result = spending_summary([pay(300, "held"), pay(500, "released"), pay(200, "refunded")])
+    assert result["total_spent"] == 800
+
+
+def test_summary_adds_several_payments_with_the_same_status():
+    result = spending_summary([pay(100, "released"), pay(250, "released")])
+    assert result["released"] == 350
+    assert result["payment_count"] == 2
+
+
+def test_refunded_only_means_nothing_spent():
+    assert spending_summary([pay(300, "refunded")])["total_spent"] == 0
+
+
+def test_unknown_status_is_counted_but_not_added_to_any_total():
+    result = spending_summary([pay(300, "mystery")])
+    assert result["payment_count"] == 1
+    assert result["total_spent"] == 0

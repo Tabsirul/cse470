@@ -4,7 +4,6 @@ import { CircleMarker, MapContainer, TileLayer, Tooltip, useMap } from "react-le
 import "leaflet/dist/leaflet.css";
 import { useAuth } from "../context/AuthContext";
 import { getStudySpots } from "../api/studySpotApi";
-
 const FILTERS = [
   { value: "", label: "All" },
   { value: "study_zone", label: "Study zones" },

@@ -927,3 +927,22 @@ button.star:hover:not(:disabled) {
   border-color: #074ce0;
   color: #fff;
 }
+/* F9: spending summary on the My payments page */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid #e3e6ec;
+  border-radius: 12px;
+  background: #fff;
+}
+.total strong {
+  font-size: 1.25rem;
+}
