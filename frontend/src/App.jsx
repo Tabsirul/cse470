@@ -22,6 +22,7 @@ import MaterialHubView from "./views/MaterialHubView";
 import ExamRoadmapView from "./views/ExamRoadmapView";
 import SentimentDashboardView from "./views/SentimentDashboardView";
 import CampusMapView from "./views/CampusMapView";
+import LiveChatView from "./views/LiveChatView";
 
 export default function App() {
   return (
@@ -183,6 +184,14 @@ export default function App() {
             }
           />
 
+          <Route
+            path="/chat"
+            element={
+              <ProtectedRoute>
+                <LiveChatView />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </AuthProvider>
