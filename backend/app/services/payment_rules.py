@@ -55,3 +55,21 @@ def payment_problem(
         return "You already paid for this session"
 
     return None
+def spending_summary(payments: list[dict]) -> dict:
+    """Add up a student's payments by status.
+
+    held     : money waiting for the session to finish
+    released : money already paid to tutors
+    refunded : money given back to the student
+    total_spent = held + released (refunded money is not spent)
+    """
+    totals = {"held": 0, "released": 0, "refunded": 0}
+    for payment in payments:
+        if payment["status"] in totals:
+            totals[payment["status"]] += payment["amount"]
+
+    return {
+        **totals,
+        "total_spent": totals["held"] + totals["released"],
+        "payment_count": len(payments),
+    }

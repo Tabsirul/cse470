@@ -21,7 +21,12 @@ class PaymentResponse(BaseModel):
     account_last4: str
     reference: str
 
-
+class SpendingSummary(BaseModel):
+    held: int
+    released: int
+    refunded: int
+    total_spent: int  # held + released
+    payment_count: int
 class EarningItem(BaseModel):
     payment_id: int
     course_code: str

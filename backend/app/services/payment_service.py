@@ -10,7 +10,7 @@ from app.models.session_slot import SessionSlot
 from app.models.user import User
 from app.services import payment_gateway
 from app.services.errors import ConflictError, NotFoundError
-from app.services.payment_rules import next_status, payment_problem, split_payment
+from app.services.payment_rules import next_status, payment_problem, spending_summary, split_payment
 
 
 def _payment_query():
@@ -84,6 +84,13 @@ def my_payments(db: Session, student: User) -> list[dict]:
         _payment_query().where(Booking.student_id == student.id).order_by(Payment.id.desc())
     ).all()
     return [_payment_response(*row) for row in rows]
+
+
+def my_summary(db: Session, student: User) -> dict:
+    return spending_summary(my_payments(db, student))
+
+
+# ---------- called by booking_service
 
 
 # ---------- called by booking_service (they do NOT commit; the caller commits) ----------
