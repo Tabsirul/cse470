@@ -59,6 +59,11 @@ const LINKS = {
       title: "Review sentiment",
       text: "Helpfulness and clarity scores worked out from student reviews.",
     },
+    {
+      to: "/ocr",
+      title: "OCR transcript check",
+      text: "Scan a transcript image and compare the grade with a tutor's claim.",
+    },
   ],
 };
 
