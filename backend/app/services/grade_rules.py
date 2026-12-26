@@ -50,3 +50,12 @@ def decide_claim(claimed_grade: str, min_grade: str | None) -> tuple[str, str]:
         return ("approved", "The claimed grade meets the minimum requirement.")
 
     return ("rejected", "The claimed grade is below the minimum requirement.")
+def grade_gap(claimed_grade: str, min_grade: str) -> int:
+    """How many grade steps the claimed grade is below the minimum (0 if it meets it)."""
+    claimed_grade = claimed_grade.strip().upper()
+    min_grade = min_grade.strip().upper()
+
+    if claimed_grade not in GRADE_RANK or min_grade not in GRADE_RANK:
+        raise ValueError("Invalid grade letter")
+
+    return max(0, GRADE_RANK[claimed_grade] - GRADE_RANK[min_grade])

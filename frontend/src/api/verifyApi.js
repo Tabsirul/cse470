@@ -29,3 +29,7 @@ export const reviewClaim = (token, claimId, status, reason) =>
     token,
     body: { status, reason },
   });
+  export const previewClaim = (token, courseId, grade) =>
+  apiRequest(`/api/verify/preview?course_id=${courseId}&grade=${encodeURIComponent(grade)}`, {
+    token,
+  });
