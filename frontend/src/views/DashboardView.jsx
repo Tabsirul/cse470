@@ -7,6 +7,7 @@ const LINKS = {
     { to: "/sessions", title: "Book a session", text: "Book, pay for and review sessions." },
     { to: "/roadmaps", title: "AI Exam Roadmaps", text: "Generate personalized syllabus study plans and track your prep." },
     { to: "/waitlist", title: "My waitlist", text: "Track your queue position for full sessions." },
+    { to: "/alerts", title: "Event alerts & reminders", text: "Configure SMS alerts and view booking, waitlist, and session reminders." },
     { to: "/payments", title: "My payments", text: "See held, released and refunded payments." },
     { to: "/issues", title: "Report an Issue", text: "Report a missed appointment, late arrival, or session problem." },
     { to: "/calendar", title: "My calendar", text: "See your sessions on a calendar and export them." },
@@ -19,6 +20,7 @@ const LINKS = {
     { to: "/profile", title: "My tutor profile", text: "Set your price and introduction." },
     { to: "/my-slots", title: "My session slots", text: "Offer one-to-one or group sessions." },
     { to: "/waitlist", title: "Session waitlists", text: "See students waiting for your full sessions." },
+    { to: "/alerts", title: "Event alerts & reminders", text: "Configure SMS alerts and view booking, cancellation, and session reminders." },
     { to: "/earnings", title: "My earnings", text: "See what you earned and what is waiting." },
     { to: "REVIEWS", title: "My reviews", text: "See your rating and comments." },
     { to: "/verify", title: "Tutor course verification", text: "Apply to tutor a course with your grade." },
@@ -38,6 +40,11 @@ const LINKS = {
       to: "/disputes",
       title: "Dispute arbitration",
       text: "Review session logs, attendance proofs, and resolve payment holds or refunds.",
+    },
+    {
+      to: "/alerts",
+      title: "Event alerts & reminders",
+      text: "Configure SMS alerts, view alert history, and run global session reminder checks.",
     },
     {
       to: "/materials",

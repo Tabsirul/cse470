@@ -1,8 +1,14 @@
+import asyncio
+from contextlib import asynccontextmanager
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.config import settings
 from app.controllers import (
+    alert_controller,
     analytics_controller,
     auth_controller,
     badge_controller,
@@ -11,7 +17,10 @@ from app.controllers import (
     course_controller,
     dispute_controller,
     health_controller,
+    map_controller,
     material_controller,
+    nlp_controller,
+    ocr_controller,
     payment_controller,
     review_controller,
     roadmap_controller,
@@ -19,14 +28,47 @@ from app.controllers import (
     tutor_controller,
     verify_controller,
     waitlist_controller,
-    nlp_controller,
-    map_controller,
-    ocr_controller,
 )
 from app.controllers.issue_controller import router as issue_router
+from app.database import get_db
+from app.services import alert_service
 from app.services.errors import ConflictError, NotFoundError
 
-app = FastAPI(title="StudyBuddy API")
+logger = logging.getLogger(__name__)
+
+
+def _run_reminder_sweep() -> None:
+    gen = get_db()
+    db = next(gen)
+    try:
+        alert_service.dispatch_due_session_reminders(db)
+    except Exception as exc:
+        logger.warning("Background reminder sweep skipped: %s", exc)
+    finally:
+        gen.close()
+
+
+async def _reminder_loop() -> None:
+    interval = max(15, settings.alert_poll_interval_seconds)
+    while True:
+        await asyncio.to_thread(_run_reminder_sweep)
+        await asyncio.sleep(interval)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    task = asyncio.create_task(_reminder_loop())
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+
+app = FastAPI(title="StudyBuddy API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -69,3 +111,4 @@ app.include_router(nlp_controller.router)
 app.include_router(map_controller.router)
 app.include_router(chat_controller.router)
 app.include_router(ocr_controller.router)
+app.include_router(alert_controller.router)
