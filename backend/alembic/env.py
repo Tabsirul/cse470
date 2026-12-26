@@ -23,6 +23,7 @@ from app.database import Base
 from app import models  # noqa: F401
 from app.models.waitlist import WaitlistEntry  # noqa: F401
 from app.models.exam_roadmap import ExamRoadmap  # noqa: F401
+from app.models.alert import Alert, AlertPreference  # noqa: F401
 
 config.set_main_option("sqlalchemy.url", settings.database_url.replace("%", "%%"))
 target_metadata = Base.metadata

@@ -24,6 +24,7 @@ import SentimentDashboardView from "./views/SentimentDashboardView";
 import CampusMapView from "./views/CampusMapView";
 import LiveChatView from "./views/LiveChatView";
 import OCRVerificationView from "./views/OCRVerificationView";
+import AlertsView from "./views/AlertsView";
 
 export default function App() {
   return (
@@ -184,7 +185,6 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/chat"
             element={
@@ -198,6 +198,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <OCRVerificationView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/alerts"
+            element={
+              <ProtectedRoute>
+                <AlertsView />
               </ProtectedRoute>
             }
           />
