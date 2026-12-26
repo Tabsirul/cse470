@@ -14,6 +14,7 @@ const LINKS = {
     { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
     { to: "/campus-map", title: "Campus study spots", text: "Find study zones, library rooms and coffee shops on a map." },
     { to: "/chat", title: "Messages", text: "Chat with the tutors of sessions you booked." },
+    { to: "/attendance", title: "Attendance", text: "Scan the QR code to check in at your sessions." },
   ],
   tutor: [
     { to: "/profile", title: "My tutor profile", text: "Set your price and introduction." },
@@ -27,6 +28,7 @@ const LINKS = {
     { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
     { to: "/campus-map", title: "Campus study spots", text: "Find study zones, library rooms and coffee shops on a map." },
     { to: "/chat", title: "Messages", text: "Chat with students who booked your sessions." },
+    { to: "/attendance", title: "Attendance", text: "Show your session QR code and see who checked in." },
   ],
   admin: [
     {
