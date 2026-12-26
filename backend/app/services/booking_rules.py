@@ -56,3 +56,7 @@ def can_cancel(starts_at: datetime, now: datetime) -> bool:
         return True
 
     return False
+def cancel_deadline(starts_at: datetime) -> datetime:
+    """The last moment a student can still cancel for free."""
+
+    return starts_at - timedelta(hours=MIN_CANCEL_HOURS)

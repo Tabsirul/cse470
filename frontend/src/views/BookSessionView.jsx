@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -20,10 +21,10 @@ export default function BookSessionView() {
   const [waitlist, setWaitlist] = useState([]);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [payingId, setPayingId] = useState(null); // which booking has the pay form open
+  const [payingId, setPayingId] = useState(null);
   const [method, setMethod] = useState("bkash");
   const [account, setAccount] = useState("");
-  const [reviewingId, setReviewingId] = useState(null); // which booking has the review form open
+  const [reviewingId, setReviewingId] = useState(null);
   const [stars, setStars] = useState(5);
   const [comment, setComment] = useState("");
 
@@ -61,7 +62,7 @@ export default function BookSessionView() {
     } catch (err) {
       setError(err.message);
     }
-    await load(); // always refresh, so the seat counts and waitlist positions are up to date
+    await load();
   }
 
   async function handlePay(event, bookingId) {
@@ -129,9 +130,12 @@ export default function BookSessionView() {
         <Link to="/dashboard">&larr; Back to dashboard</Link> &middot;{" "}
         <Link to="/waitlist">My waitlist queue ({activeWaitlistBySlotId.size})</Link>
       </p>
+
       <h1>Book a session</h1>
+
       {error && <p className="error">{error}</p>}
       {message && <p className="success">{message}</p>}
+
       {promotedUnpaid.length > 0 && (
         <p className="success">
           You were automatically promoted from the waitlist for{" "}
@@ -142,6 +146,7 @@ export default function BookSessionView() {
 
       <div className="panel">
         <h2>My bookings</h2>
+
         {bookings.length === 0 ? (
           <p className="muted">You have not booked a session yet.</p>
         ) : (
@@ -150,11 +155,13 @@ export default function BookSessionView() {
               booking.status === "booked" &&
               booking.slot.status === "open" &&
               (booking.payment_status === null || booking.payment_status === "refunded");
+
             const canReview =
               booking.status === "booked" &&
               booking.slot.status === "completed" &&
               booking.payment_status === "released" &&
               booking.review_rating === null;
+
             return (
               <div className="result" key={booking.booking_id}>
                 <div>
@@ -163,17 +170,31 @@ export default function BookSessionView() {
                     <StatusBadge status={booking.status} />{" "}
                     {booking.payment_status && <StatusBadge status={booking.payment_status} />}
                   </p>
+
                   <p className="muted">
                     {formatTime(booking.slot.starts_at)} &middot; {booking.slot.duration_minutes}{" "}
                     minutes &middot; {booking.slot.price} taka
                   </p>
+
+                  {booking.status === "booked" && booking.slot.status === "open" && (
+                    <p className="muted">
+                      {booking.can_cancel
+                        ? `Free cancellation until ${formatTime(booking.cancel_deadline)}`
+                        : `Cancellation closed (deadline was ${formatTime(booking.cancel_deadline)})`}
+                    </p>
+                  )}
+
                   {booking.review_rating !== null && (
                     <p className="muted">
                       Your review: <Stars value={booking.review_rating} />
                     </p>
                   )}
+
                   {reviewingId === booking.booking_id && (
-                    <form className="reviewform" onSubmit={(e) => handleReview(e, booking.booking_id)}>
+                    <form
+                      className="reviewform"
+                      onSubmit={(e) => handleReview(e, booking.booking_id)}
+                    >
                       <div className="starpicker">
                         {[1, 2, 3, 4, 5].map((n) => (
                           <button
@@ -187,6 +208,7 @@ export default function BookSessionView() {
                           </button>
                         ))}
                       </div>
+
                       <textarea
                         rows="3"
                         maxLength="500"
@@ -194,17 +216,23 @@ export default function BookSessionView() {
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
                       />
+
                       <button type="submit" className="small">
                         Send review
                       </button>
                     </form>
                   )}
+
                   {payingId === booking.booking_id && (
-                    <form className="payform" onSubmit={(e) => handlePay(e, booking.booking_id)}>
+                    <form
+                      className="payform"
+                      onSubmit={(e) => handlePay(e, booking.booking_id)}
+                    >
                       <select value={method} onChange={(e) => setMethod(e.target.value)}>
                         <option value="bkash">bKash (sandbox)</option>
                         <option value="nagad">Nagad (sandbox)</option>
                       </select>
+
                       <input
                         type="tel"
                         placeholder="01XXXXXXXXX"
@@ -212,9 +240,11 @@ export default function BookSessionView() {
                         onChange={(e) => setAccount(e.target.value)}
                         required
                       />
+
                       <button type="submit" className="small">
                         Pay {booking.slot.price} taka
                       </button>
+
                       <p className="muted">
                         Sandbox: no real money moves. A number ending in 0000 is declined, so you
                         can test a failure.
@@ -222,17 +252,20 @@ export default function BookSessionView() {
                     </form>
                   )}
                 </div>
+
                 <div className="actions">
                   {canReview && reviewingId !== booking.booking_id && (
                     <button className="small" onClick={() => setReviewingId(booking.booking_id)}>
                       Leave a review
                     </button>
                   )}
+
                   {canPay && payingId !== booking.booking_id && (
                     <button className="small" onClick={() => setPayingId(booking.booking_id)}>
                       Pay now
                     </button>
                   )}
+
                   {booking.can_cancel && (
                     <button
                       className="small danger"
@@ -248,6 +281,7 @@ export default function BookSessionView() {
             );
           })
         )}
+
         <p className="muted">
           You can cancel up to 2 hours before the start. A payment you made is refunded in full.
         </p>
@@ -255,6 +289,7 @@ export default function BookSessionView() {
 
       <div className="panel">
         <h2>Open sessions</h2>
+
         <label>
           Course
           <select value={course} onChange={(e) => setCourse(e.target.value)}>
@@ -266,24 +301,28 @@ export default function BookSessionView() {
             ))}
           </select>
         </label>
+
         {slots.length === 0 ? (
           <p className="muted">No open session for this choice yet.</p>
         ) : (
           slots.map((slot) => {
             const mine = myLiveSlotIds.has(slot.slot_id);
             const waitEntry = activeWaitlistBySlotId.get(slot.slot_id);
+
             return (
               <div className="result" key={slot.slot_id}>
                 <div>
                   <p>
                     <strong>{slot.course_code}</strong> with {slot.tutor_name}
                   </p>
+
                   <p className="muted">
                     {formatTime(slot.starts_at)} &middot; {slot.duration_minutes} minutes &middot;{" "}
                     {slot.capacity === 1 ? "one-to-one" : "group"} &middot; {slot.seats_left} of{" "}
                     {slot.capacity} seats free &middot; {slot.price} taka
                   </p>
                 </div>
+
                 <div className="actions">
                   {mine ? (
                     <span className="muted">Booked</span>
@@ -297,6 +336,7 @@ export default function BookSessionView() {
                   ) : waitEntry ? (
                     <>
                       <span className="muted">Waitlisted (#{waitEntry.position})</span>
+
                       <button
                         className="small danger"
                         onClick={() =>

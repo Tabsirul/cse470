@@ -16,8 +16,10 @@ from app.services.booking_rules import (
     MIN_CANCEL_HOURS,
     booking_problem,
     can_cancel,
+    cancel_deadline,
     seats_left,
     slots_overlap,
+    
 )
 from app.services.errors import ConflictError, NotFoundError
 
@@ -81,6 +83,7 @@ def _booking_response(db: Session, booking: Booking, now: datetime) -> dict:
         "can_cancel": booking.status == "booked"
         and slot["status"] == "open"
         and can_cancel(slot["starts_at"], now),
+        "cancel_deadline": cancel_deadline(slot["starts_at"]),
         "payment_status": db.scalar(
             select(Payment.status)
             .where(Payment.booking_id == booking.id)
