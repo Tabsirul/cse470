@@ -28,6 +28,9 @@ Built with React, FastAPI and PostgreSQL, following the MVC architecture.
 
 Payments are simulated through a sandbox system. No real money is transferred.
 
+## UML Class Diagram
+[studybuddy_class_diagram.pdf](https://github.com/user-attachments/files/36861071/studybuddy_class_diagram.pdf)
+
 ## Project Structure
 
 ```text
