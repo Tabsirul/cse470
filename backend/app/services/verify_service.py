@@ -7,8 +7,7 @@ from app.models.prerequisite import Prerequisite
 from app.models.tutor_course import TutorCourse
 from app.models.user import User
 from app.services.errors import ConflictError, NotFoundError
-from app.services.grade_rules import GRADE_POINTS, decide_claim
-
+from app.services.grade_rules import GRADE_POINTS, decide_claim, grade_gap
 
 def get_course(db: Session, course_id: int) -> Course:
     course = db.get(Course, course_id)
@@ -91,7 +90,19 @@ def set_rule(db: Session, course_id: int, min_grade: str) -> dict:
     db.refresh(rule)
     return rule_detail(rule, course)
 
-
+def preview_claim(db: Session, course_id: int, claimed_grade: str) -> dict:
+    """Show what would happen if this grade were submitted. Saves nothing."""
+    course = get_course(db, course_id)
+    rule = db.scalar(select(Prerequisite).where(Prerequisite.course_id == course_id))
+    min_grade = rule.min_grade if rule else None
+    outcome, reason = decide_claim(claimed_grade, min_grade)
+    return {
+        "course_code": course.code,
+        "min_grade": min_grade,
+        "outcome": outcome,
+        "reason": reason,
+        "steps_below": grade_gap(claimed_grade, min_grade) if min_grade else 0,
+    }
 def submit_claim(db: Session, tutor: User, course_id: int, claimed_grade: str) -> dict:
     course = get_course(db, course_id)
     existing = db.scalar(

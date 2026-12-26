@@ -11,7 +11,7 @@ from app.models.session_slot import SessionSlot
 from app.models.tutor_course import TutorCourse
 from app.models.tutor_profile import TutorProfile
 from app.models.user import User
-from app.services import payment_service, waitlist_service
+from app.services import alert_service, payment_service, waitlist_service
 from app.services.booking_rules import (
     MIN_CANCEL_HOURS,
     booking_problem,
@@ -181,13 +181,17 @@ def cancel_slot(db: Session, tutor: User, slot_id: int) -> dict:
     slot = _own_open_slot(db, tutor, slot_id)
     slot.status = "cancelled"
     # every student who booked it is released, and gets their money back
-    for booking in db.scalars(
-        select(Booking).where(Booking.slot_id == slot.id, Booking.status == "booked")
-    ):
+    affected_bookings = list(
+        db.scalars(
+            select(Booking).where(Booking.slot_id == slot.id, Booking.status == "booked")
+        )
+    )
+    for booking in affected_bookings:
         booking.status = "cancelled"
         payment_service.refund_held_for_booking(db, booking.id)
     waitlist_service.close_waitlist_for_slot(db, slot.id, "cancelled")
     db.commit()
+    alert_service.dispatch_slot_cancelled(db, slot, affected_bookings)
     return _one_slot_response(db, slot.id)
 
 
@@ -201,6 +205,7 @@ def complete_slot(db: Session, tutor: User, slot_id: int) -> dict:
     payment_service.release_for_slot(db, slot.id)  # pay the tutor
     waitlist_service.close_waitlist_for_slot(db, slot.id, "expired")
     db.commit()
+    alert_service.dispatch_slot_completed(db, slot)
     return _one_slot_response(db, slot.id)
 
 
@@ -266,6 +271,7 @@ def book_slot(db: Session, student: User, slot_id: int) -> dict:
         booking = Booking(slot_id=slot.id, student_id=student.id, status="booked")
         db.add(booking)
     db.commit()
+    alert_service.dispatch_booking_confirmed(db, booking, slot)
     return _booking_response(db, booking, now)
 
 
@@ -300,6 +306,11 @@ def cancel_booking(db: Session, student: User, booking_id: int) -> dict:
     booking.status = "cancelled"
     payment_service.refund_held_for_booking(db, booking.id)  # money back, same commit
     db.flush()  # ensure freed seat is visible before checking capacity
-    waitlist_service.promote_next_waitlisted(db, slot, now)
+    promoted = waitlist_service.promote_next_waitlisted(db, slot, now)
     db.commit()
+
+    alert_service.dispatch_booking_cancelled(db, booking, slot)
+    if promoted is not None:
+        alert_service.dispatch_waitlist_promoted(db, promoted, slot)
+
     return _booking_response(db, booking, now)

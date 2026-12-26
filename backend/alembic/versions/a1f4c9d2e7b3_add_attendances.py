@@ -1,7 +1,7 @@
 """add attendances
 
 Revision ID: a1f4c9d2e7b3
-Revises: 5c6627e4648e
+Revises: 6528cf103dd0
 Create Date: 2026-12-26 12:30:00
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = 'a1f4c9d2e7b3'
-down_revision: Union[str, Sequence[str], None] = '5c6627e4648e'
+down_revision: Union[str, Sequence[str], None] = '6528cf103dd0'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

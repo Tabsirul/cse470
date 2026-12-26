@@ -28,6 +28,9 @@ Built with React, FastAPI and PostgreSQL, following the MVC architecture.
 
 Payments are simulated through a sandbox system. No real money is transferred.
 
+## UML Class Diagram
+[studybuddy_class_diagram.pdf](https://github.com/user-attachments/files/36861071/studybuddy_class_diagram.pdf)
+
 ## Project Structure
 
 ```text
@@ -218,14 +221,8 @@ WHERE email = 'your@email.com';
 
 BRAC University
 
-- Tabsirul Haque Nadim
-- Md. Mashrur Ryan Millat
-- Sutapa Roy
-- M. Mushfiq Monzur
+- Tabsirul Haque Nadim - 23301551 
+- Md. Mashrur Ryan Millat - 23201006
+- Sutapa Roy - 23201178
+- M. Mushfiq Monzur - 23201014
 
-## Important Notes
-
-- Never commit `.env`, `venv/` or `node_modules/`.
-- Each team member must configure their own local environment.
-- Run the backend and frontend in separate Terminal windows.
-- Payments are simulated; no real financial transactions take place.

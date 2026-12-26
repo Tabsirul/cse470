@@ -16,4 +16,5 @@ from app.models.exam_roadmap import ExamRoadmap
 from app.models.study_spot import StudySpot
 from app.models.message import Message
 from app.models.transcript import Transcript
+from app.models.alert import Alert, AlertPreference
 from app.models.attendance import Attendance
