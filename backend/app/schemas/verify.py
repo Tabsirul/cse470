@@ -53,3 +53,14 @@ class ClaimResponse(BaseModel):
     reason: str | None
     reviewed_at: datetime | None
     created_at: datetime
+class PreviewQuery(BaseModel):
+    course_id: int
+    grade: Grade  # cleaned and checked, so an unknown letter gives 422
+
+
+class PreviewResponse(BaseModel):
+    course_code: str
+    min_grade: str | None
+    outcome: str  # approved / rejected / pending: what would happen if you applied now
+    reason: str
+    steps_below: int  # grade steps under the minimum (0 if it meets it)

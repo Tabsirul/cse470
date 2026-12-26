@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -10,6 +10,8 @@ from app.schemas.verify import (
     ClaimRequest,
     ClaimResponse,
     CourseRuleResponse,
+    PreviewQuery,
+    PreviewResponse,
     ReviewRequest,
     RuleRequest,
     RuleResponse,
@@ -47,7 +49,13 @@ def set_rule(
 ):
     return verify_service.set_rule(db, course_id, data.min_grade)
 
-
+@router.get("/preview", response_model=PreviewResponse)
+def preview_claim(
+    query: Annotated[PreviewQuery, Query()],
+    db: Session = Depends(get_db),
+    tutor: User = Depends(require_role("tutor")),
+):
+    return verify_service.preview_claim(db, query.course_id, query.grade)
 @router.post("/claims", response_model=ClaimResponse, status_code=status.HTTP_201_CREATED)
 def submit_claim(
     data: ClaimRequest,

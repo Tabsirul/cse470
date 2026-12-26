@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { getCourses, getGrades, getMyClaims, submitClaim } from "../api/verifyApi";
+import { getCourses, getGrades, getMyClaims, previewClaim, submitClaim } from "../api/verifyApi";
 import StatusBadge from "./StatusBadge";
 
 export default function TutorClaimsPanel() {
@@ -13,7 +13,7 @@ export default function TutorClaimsPanel() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
+  const [preview, setPreview] = useState(null); // what would happen if I applied now
   async function loadAll() {
     try {
       const [courseList, gradeList, claimList] = await Promise.all([
@@ -32,7 +32,24 @@ export default function TutorClaimsPanel() {
   useEffect(() => {
     loadAll();
   }, []);
-
+  // Ask the server what the result would be, every time the course or grade changes.
+  useEffect(() => {
+    if (!courseId || !grade) {
+      setPreview(null);
+      return;
+    }
+    let stale = false;
+    previewClaim(token, Number(courseId), grade)
+      .then((result) => {
+        if (!stale) setPreview(result);
+      })
+      .catch(() => {
+        if (!stale) setPreview(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [token, courseId, grade]);
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
@@ -81,6 +98,21 @@ export default function TutorClaimsPanel() {
               ))}
             </select>
           </label>
+                    {preview && (
+            <p
+              className={
+                preview.outcome === "approved"
+                  ? "success"
+                  : preview.outcome === "rejected"
+                    ? "error"
+                    : "muted"
+              }
+            >
+              If you apply now: {preview.outcome}. {preview.reason}
+              {preview.steps_below > 0 &&
+                ` Your grade is ${preview.steps_below} step${preview.steps_below > 1 ? "s" : ""} below the minimum (${preview.min_grade}).`}
+            </p>
+          )}
           <button type="submit" disabled={submitting}>
             {submitting ? "Sending..." : "Apply"}
           </button>

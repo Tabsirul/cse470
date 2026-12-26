@@ -1,6 +1,12 @@
 import pytest
 
-from app.services.grade_rules import GRADE_POINTS, decide_claim, grade_points, meets_requirement
+from app.services.grade_rules import (
+    GRADE_POINTS,
+    decide_claim,
+    grade_gap,
+    grade_points,
+    meets_requirement,
+)
 
 
 def test_grade_points_known_letters():
@@ -76,3 +82,34 @@ def test_decide_claim_invalid_rule_raises():
 def test_grade_scale_is_listed_from_best_to_worst():
     points = list(GRADE_POINTS.values())
     assert points == sorted(points, reverse=True)
+# ---------- grade_gap ----------
+
+def test_grade_gap_is_zero_when_the_grade_meets_the_minimum():
+    assert grade_gap("A", "B") == 0
+
+
+def test_grade_gap_is_zero_on_the_exact_boundary():
+    assert grade_gap("B", "B") == 0
+
+
+def test_grade_gap_counts_steps_below_the_minimum():
+    assert grade_gap("B-", "B+") == 2
+
+
+def test_grade_gap_of_one_step():
+    assert grade_gap("C+", "B-") == 1
+
+
+def test_grade_gap_ignores_case_and_spaces():
+    assert grade_gap(" b- ", "b+") == 2
+
+
+def test_grade_gap_agrees_with_meets_requirement():
+    for claimed in GRADE_POINTS:
+        for minimum in GRADE_POINTS:
+            assert (grade_gap(claimed, minimum) == 0) == meets_requirement(claimed, minimum)
+
+
+def test_grade_gap_invalid_grade_raises():
+    with pytest.raises(ValueError):
+        grade_gap("Z", "B")    
