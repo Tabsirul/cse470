@@ -28,6 +28,7 @@ from app.controllers import (
     tutor_controller,
     verify_controller,
     waitlist_controller,
+    attendance_controller,
 )
 from app.controllers.issue_controller import router as issue_router
 from app.database import get_db
@@ -112,3 +113,4 @@ app.include_router(map_controller.router)
 app.include_router(chat_controller.router)
 app.include_router(ocr_controller.router)
 app.include_router(alert_controller.router)
+app.include_router(attendance_controller.router)

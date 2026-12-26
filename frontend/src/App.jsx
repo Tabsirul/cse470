@@ -25,6 +25,7 @@ import CampusMapView from "./views/CampusMapView";
 import LiveChatView from "./views/LiveChatView";
 import OCRVerificationView from "./views/OCRVerificationView";
 import AlertsView from "./views/AlertsView";
+import QRCheckInView from "./views/QRCheckInView";
 
 export default function App() {
   return (
@@ -206,6 +207,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <AlertsView />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attendance"
+            element={
+              <ProtectedRoute>
+                <QRCheckInView />
               </ProtectedRoute>
             }
           />
