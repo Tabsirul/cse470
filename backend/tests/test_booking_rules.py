@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from app.services.booking_rules import (
     booking_problem,
     can_cancel,
+    cancel_deadline,
     seats_left,
     slots_overlap,
 )
@@ -102,3 +103,20 @@ def test_cancel_refused_too_late():
 
 def test_cancel_refused_after_start():
     assert can_cancel(T, T + timedelta(minutes=5)) is False
+# ---------- cancel_deadline ----------
+
+def test_cancel_deadline_is_two_hours_before_the_start():
+    assert cancel_deadline(T) == T - timedelta(hours=2)
+
+
+def test_can_cancel_exactly_at_the_deadline():
+    assert can_cancel(T, cancel_deadline(T)) is True
+
+
+def test_cannot_cancel_one_minute_after_the_deadline():
+    assert can_cancel(T, cancel_deadline(T) + timedelta(minutes=1)) is False
+
+
+def test_deadline_moves_with_the_start_time():
+    later = T + timedelta(days=1)
+    assert cancel_deadline(later) - cancel_deadline(T) == timedelta(days=1)

@@ -35,6 +35,7 @@ class BookingResponse(BaseModel):
     booking_id: int
     status: str
     can_cancel: bool
+    cancel_deadline: datetime  # last moment to cancel for free
     payment_status: str | None  # None = not paid yet  
     review_rating: int | None  # None = not reviewed yet     
     slot: SlotResponse
