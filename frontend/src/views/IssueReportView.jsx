@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { reportIssue } from "../api/issueApi";
 import { getMyBookings } from "../api/sessionApi";
@@ -45,70 +45,68 @@ const IssueReportView = () => {
       alert(
         error.response?.data?.detail ||
           error.message ||
-          "Failed to submit report"
+          "Failed to submit report",
       );
     }
   };
 
   return (
-    <div className="container mt-4">
-      <h2>Report an Issue</h2>
-      <form onSubmit={handleSubmit}>
-        <div className="mb-3">
-          <label className="form-label">Select Booking:</label>
-          <select
-            className="form-select"
-            required
-            value={formData.booking_id}
-            onChange={(e) =>
-              setFormData({ ...formData, booking_id: e.target.value })
-            }
-          >
-            <option value="">-- Choose a booking --</option>
-            {bookings.map((b) => (
-              <option key={b.booking_id} value={b.booking_id}>
-                Booking #{b.booking_id} - {b.slot?.course_code || "Session"} (
-                {b.slot?.tutor_name || "Tutor"} · {b.status})
-              </option>
-            ))}
-          </select>
-        </div>
+    <div className="page">
+      <p>
+        <Link to="/dashboard">&larr; Back to dashboard</Link>
+      </p>
+      <h1>Report an issue</h1>
+      <div className="panel">
+        <form className="stack" onSubmit={handleSubmit}>
+          <label>
+            Select Booking:
+            <select
+              required
+              value={formData.booking_id}
+              onChange={(e) =>
+                setFormData({ ...formData, booking_id: e.target.value })
+              }
+            >
+              <option value="">-- Choose a booking --</option>
+              {bookings.map((b) => (
+                <option key={b.booking_id} value={b.booking_id}>
+                  Booking #{b.booking_id} - {b.slot?.course_code || "Session"} (
+                  {b.slot?.tutor_name || "Tutor"} · {b.status})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Issue Type:
+            <select
+              value={formData.issue_type}
+              onChange={(e) =>
+                setFormData({ ...formData, issue_type: e.target.value })
+              }
+            >
+              <option value="missed_appointment">Missed Appointment</option>
+              <option value="late_arrival">Late Arrival</option>
+              <option value="unhelpful_session">Unhelpful Session</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+          <label>
+            Description:
+            <textarea
+              required
+              minLength="10"
+              maxLength="1000"
+              rows="4"
+              value={formData.description}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
+            />
+          </label>
 
-        <div className="mb-3">
-          <label className="form-label">Issue Type:</label>
-          <select
-            className="form-select"
-            value={formData.issue_type}
-            onChange={(e) =>
-              setFormData({ ...formData, issue_type: e.target.value })
-            }
-          >
-            <option value="missed_appointment">Missed Appointment</option>
-            <option value="late_arrival">Late Arrival</option>
-            <option value="unhelpful_session">Unhelpful Session</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-
-        <div className="mb-3">
-          <label className="form-label">Description:</label>
-          <textarea
-            className="form-control"
-            required
-            minLength="10"
-            maxLength="1000"
-            rows="4"
-            value={formData.description}
-            onChange={(e) =>
-              setFormData({ ...formData, description: e.target.value })
-            }
-          />
-        </div>
-
-        <button type="submit" className="btn btn-primary">
-          Submit Report
-        </button>
-      </form>
+          <button type="submit">Submit Report</button>
+        </form>
+      </div>
     </div>
   );
 };
