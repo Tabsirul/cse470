@@ -15,10 +15,10 @@ from app.services.errors import ConflictError, NotFoundError
 from app.services.payment_rules import next_status, split_payment
 
 
-def _fetch_attendance_proof(db: Session, booking_id: int) -> dict:
+def _fetch_attendance_proof(db: Session, booking: Booking, slot: SessionSlot) -> dict:
     """
     Checks for QR attendance proof (Feature 11) if the attendances table exists.
-    Falls back cleanly until Feature 11 is merged into the repository.
+    Matches the merged attendances schema (slot_id, user_id, checked_in_at).
     """
     inspector = inspect(db.get_bind())
     if not inspector.has_table("attendances"):
@@ -29,30 +29,79 @@ def _fetch_attendance_proof(db: Session, booking_id: int) -> dict:
             "checked_in_at": None,
         }
 
-    row = db.execute(
-        text(
-            "SELECT * FROM attendances WHERE booking_id = :booking_id "
-            "ORDER BY id DESC LIMIT 1"
-        ),
-        {"booking_id": booking_id},
-    ).mappings().first()
+    columns = {col["name"] for col in inspector.get_columns("attendances")}
 
-    if not row:
+    if {"slot_id", "user_id"}.issubset(columns):
+        rows = db.execute(
+            text(
+                "SELECT user_id, checked_in_at FROM attendances "
+                "WHERE slot_id = :slot_id AND user_id IN (:student_id, :tutor_id) "
+                "ORDER BY checked_in_at DESC"
+            ),
+            {
+                "slot_id": slot.id,
+                "student_id": booking.student_id,
+                "tutor_id": slot.tutor_id,
+            },
+        ).mappings().all()
+
+        if not rows:
+            return {
+                "available": False,
+                "status": "missing",
+                "note": "No QR check-in record was logged for this session.",
+                "checked_in_at": None,
+            }
+
+        checked_in_ids = {r["user_id"] for r in rows}
+        student_in = booking.student_id in checked_in_ids
+        tutor_in = slot.tutor_id in checked_in_ids
+
+        if student_in and tutor_in:
+            note = "QR check-in verified for both student and tutor."
+        elif student_in:
+            note = "QR check-in verified for student (no tutor check-in recorded)."
+        else:
+            note = "QR check-in verified for tutor (no student check-in recorded)."
+
         return {
-            "available": False,
-            "status": "missing",
-            "note": "No QR check-in record was logged for this booking.",
-            "checked_in_at": None,
+            "available": True,
+            "status": "verified",
+            "note": note,
+            "checked_in_at": rows[0].get("checked_in_at"),
         }
 
-    checked_in_at = row.get("checked_in_at") or row.get("verified_at") or row.get("created_at")
-    status = row.get("status", "verified")
+    if "booking_id" in columns:
+        row = db.execute(
+            text(
+                "SELECT * FROM attendances WHERE booking_id = :booking_id "
+                "ORDER BY id DESC LIMIT 1"
+            ),
+            {"booking_id": booking.id},
+        ).mappings().first()
+        if not row:
+            return {
+                "available": False,
+                "status": "missing",
+                "note": "No QR check-in record was logged for this booking.",
+                "checked_in_at": None,
+            }
+        checked_in_at = row.get("checked_in_at") or row.get("verified_at") or row.get("created_at")
+        status = row.get("status", "verified")
+        return {
+            "available": True,
+            "status": str(status),
+            "note": f"Attendance record found (status: {status}).",
+            "checked_in_at": checked_in_at,
+        }
+
     return {
-        "available": True,
-        "status": str(status),
-        "note": f"Attendance record found (status: {status}).",
-        "checked_in_at": checked_in_at,
+        "available": False,
+        "status": "unavailable",
+        "note": "Attendance table schema does not match booking or slot lookup.",
+        "checked_in_at": None,
     }
+
 
 
 def _build_system_logs(
@@ -221,7 +270,7 @@ def get_dispute_detail(db: Session, dispute_id: int) -> dict:
 
     dispute, booking, slot, course, reporter, student, tutor, resolver = row
     payment = _latest_payment_for_booking(db, booking.id)
-    attendance_proof = _fetch_attendance_proof(db, booking.id)
+    attendance_proof = _fetch_attendance_proof(db, booking, slot)
 
     summary = _serialize_summary(dispute, course, reporter, student, tutor, payment)
     return {
