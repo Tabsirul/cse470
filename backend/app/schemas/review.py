@@ -30,5 +30,6 @@ class TutorReviewsResponse(BaseModel):
     tutor_name: str
     average: float | None
     count: int
+    stars: dict[int, int]
     shown: int  # how many reviews are in the list below (after the filter)
     reviews: list[ReviewResponse]
