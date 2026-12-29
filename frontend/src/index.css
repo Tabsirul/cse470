@@ -1580,3 +1580,14 @@ input:-webkit-autofill { -webkit-text-fill-color: var(--dp-color-ink); box-shado
   .process .step-num { margin: 0; }
   .process .steps li:not(:last-child)::after { left: 18px; right: auto; }
 }
+
+/* ---------- Version 8 ---------- */
+
+/* alerts page: the SMS label sits below "Back to dashboard" */
+@media (min-width: 700px) {
+  .page div:has(> a[href="/dashboard"]) > span { margin-top: 52px; }
+}
+
+/* a darker "How StudyBuddy Works"; the footer is unchanged */
+.process.dark { background: linear-gradient(180deg, #13483f, #0f3d36); }
+:root[data-theme="dark"] .process.dark { background: linear-gradient(180deg, #113f39, #0d332e); }

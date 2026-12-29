@@ -20,8 +20,17 @@ const SHAPES = {
   sigma: "M17 5H6l7 7-7 7h11",
 };
 
+// logic gates
+Object.assign(SHAPES, {
+  andGate: "M2 8h5M2 16h5M7 4h5a8 8 0 0 1 0 16H7zM20 12h3",
+  nandGate: "M1 8h5M1 16h5M6 4h4a8 8 0 0 1 0 16H6zM20 12a2 2 0 1 0-4 0a2 2 0 1 0 4 0M20 12h3",
+  xorGate: "M1 8h6M1 16h6M4 4q4 8 0 16M7 4q4 8 0 16M7 4c7 0 11 3 14 8c-3 5-7 8-14 8M21 12h2",
+});
+
 // shape, left %, top %, size in px, animation delay in seconds
 const ITEMS = [
+  ["nandGate", 89, 39, 58, -5], ["xorGate", 8, 47, 54, -12], ["andGate", 54, 5, 46, -18],
+  ["resistor", 80, 92, 56, -7],
   ["book", 4, 16, 74, 0],
   ["cap", 88, 12, 86, -6],
   ["pencil", 9, 62, 56, -11],
