@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { getAllClaims, getCourses, getGrades, reviewClaim, setRule } from "../api/verifyApi";
 import StatusBadge from "./StatusBadge";
+
+function normalize(text) {
+  return String(text || "").toLowerCase().replace(/\s+/g, "");
+}
 
 export default function AdminReviewPanel() {
   const { token } = useAuth();
@@ -9,6 +13,8 @@ export default function AdminReviewPanel() {
   const [grades, setGrades] = useState([]);
   const [claims, setClaims] = useState([]);
   const [filter, setFilter] = useState("pending");
+  const [courseSearch, setCourseSearch] = useState("");
+  const [claimSearch, setClaimSearch] = useState("");
   const [choices, setChoices] = useState({});
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -38,6 +44,32 @@ export default function AdminReviewPanel() {
   useEffect(() => {
     loadClaims(filter);
   }, [filter]);
+
+  const filteredCourses = useMemo(() => {
+    const raw = courseSearch.trim();
+    if (!raw) return courses;
+    const lower = raw.toLowerCase();
+    const compact = normalize(raw);
+    return courses.filter(
+      (c) =>
+        normalize(c.course_code).includes(compact) ||
+        String(c.course_title || "").toLowerCase().includes(lower) ||
+        normalize(`${c.course_code}${c.course_title}`).includes(compact)
+    );
+  }, [courses, courseSearch]);
+
+  const filteredClaims = useMemo(() => {
+    const raw = claimSearch.trim();
+    if (!raw) return claims;
+    const lower = raw.toLowerCase();
+    const compact = normalize(raw);
+    return claims.filter(
+      (c) =>
+        normalize(c.course_code).includes(compact) ||
+        String(c.tutor_name || "").toLowerCase().includes(lower) ||
+        String(c.tutor_email || "").toLowerCase().includes(lower)
+    );
+  }, [claims, claimSearch]);
 
   async function handleSaveRule(course) {
     const minGrade = choices[course.course_id] ?? course.min_grade;
@@ -76,64 +108,34 @@ export default function AdminReviewPanel() {
       {message && <p className="success">{message}</p>}
 
       <div className="panel">
-        <h2>Grade rules</h2>
-        <p className="muted">
-          A tutor needs at least this grade to teach the course. Changing a rule decides the
-          claims that are still pending. It does not change claims that are already decided.
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Course</th>
-              <th>Minimum grade</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {courses.map((course) => (
-              <tr key={course.course_id}>
-                <td>
-                  {course.course_code} - {course.course_title}
-                </td>
-                <td>
-                  <select
-                    value={choices[course.course_id] ?? course.min_grade ?? ""}
-                    onChange={(e) =>
-                      setChoices({ ...choices, [course.course_id]: e.target.value })
-                    }
-                  >
-                    <option value="">No rule</option>
-                    {grades.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <button className="small" onClick={() => handleSaveRule(course)}>
-                    Save
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="panel">
         <h2>Tutor applications</h2>
-        <label>
-          Show
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-            <option value="">All</option>
-          </select>
-        </label>
-        {claims.length === 0 ? (
-          <p className="muted">No applications here.</p>
+        <div className="filters" style={{ marginBottom: "12px" }}>
+          <label>
+            Show
+            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="">All</option>
+            </select>
+          </label>
+          <label>
+            Search for verification by course code or tutor name 
+            <input
+              type="text"
+              placeholder="e.g. CSE470 or tutor name..."
+              value={claimSearch}
+              onChange={(e) => setClaimSearch(e.target.value)}
+            />
+          </label>
+        </div>
+
+        {filteredClaims.length === 0 ? (
+          <p className="muted">
+            {claims.length === 0
+              ? "No applications here."
+              : `No applications match "${claimSearch}".`}
+          </p>
         ) : (
           <table>
             <thead>
@@ -147,7 +149,7 @@ export default function AdminReviewPanel() {
               </tr>
             </thead>
             <tbody>
-              {claims.map((claim) => (
+              {filteredClaims.map((claim) => (
                 <tr key={claim.id}>
                   <td>
                     {claim.tutor_name}
@@ -177,6 +179,84 @@ export default function AdminReviewPanel() {
                         Reject
                       </button>
                     </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <div className="panel">
+        <h2>Grade rules</h2>
+        <p className="muted">
+          A tutor needs at least this grade to teach the course. Changing a rule decides the
+          claims that are still pending. It does not change claims that are already decided.
+        </p>
+
+        <div
+          className="filters"
+          style={{ alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}
+        >
+          <div style={{ display: "flex", gap: "8px", alignItems: "center", flex: "1 1 280px" }}>
+            <input
+              type="text"
+              placeholder="Search course by code or title (e.g. CSE370, Database)..."
+              value={courseSearch}
+              onChange={(e) => setCourseSearch(e.target.value)}
+              style={{ maxWidth: "380px", width: "100%" }}
+            />
+            {courseSearch && (
+              <button
+                type="button"
+                className="small secondary"
+                onClick={() => setCourseSearch("")}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <span className="muted">
+            Showing {filteredCourses.length} of {courses.length} courses
+          </span>
+        </div>
+
+        {filteredCourses.length === 0 ? (
+          <p className="muted">No courses match &ldquo;{courseSearch}&rdquo;.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Course</th>
+                <th>Minimum grade</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredCourses.map((course) => (
+                <tr key={course.course_id}>
+                  <td>
+                    {course.course_code} - {course.course_title}
+                  </td>
+                  <td>
+                    <select
+                      value={choices[course.course_id] ?? course.min_grade ?? ""}
+                      onChange={(e) =>
+                        setChoices({ ...choices, [course.course_id]: e.target.value })
+                      }
+                    >
+                      <option value="">No rule</option>
+                      {grades.map((g) => (
+                        <option key={g} value={g}>
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    <button className="small" onClick={() => handleSaveRule(course)}>
+                      Save
+                    </button>
                   </td>
                 </tr>
               ))}

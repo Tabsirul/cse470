@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getMyProfile } from "../api/tutorApi";
+import { getCourses } from "../api/verifyApi";
 import { cancelSlot, completeSlot, createSlot, getMySlots } from "../api/sessionApi";
+import CourseSearchSelect from "../components/CourseSearchSelect";
 import StatusBadge from "../components/StatusBadge";
 import { formatTime } from "../utils";
 
 export default function TutorSlotsView() {
   const { token, user } = useAuth();
   const [courses, setCourses] = useState([]);
+  const [allCourses, setAllCourses] = useState([]);
   const [slots, setSlots] = useState([]);
+  const [slotSearch, setSlotSearch] = useState("");
   const [course, setCourse] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [duration, setDuration] = useState("60");
@@ -29,17 +33,45 @@ export default function TutorSlotsView() {
 
   useEffect(() => {
     getMyProfile(token)
-      .then((profile) => setCourses(profile.approved_courses))
+      .then((profile) => setCourses(profile.approved_courses || []))
       .catch((err) => {
         if (err.status !== 404) setError(err.message);
       });
+    getCourses(token)
+      .then(setAllCourses)
+      .catch(() => {});
     loadSlots();
   }, [token, loadSlots]);
+
+  const approvedCourseOptions = useMemo(() => {
+    const titleByCode = new Map(
+      allCourses.map((c) => [c.course_code ?? c.code, c.course_title ?? c.title ?? ""])
+    );
+    return courses.map((code) => ({
+      course_code: code,
+      course_title: titleByCode.get(code) || code,
+    }));
+  }, [courses, allCourses]);
+
+  const filteredSlots = useMemo(() => {
+    const q = slotSearch.trim().toLowerCase().replace(/\s+/g, "");
+    if (!q) return slots;
+    return slots.filter((slot) =>
+      String(slot.course_code || "")
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .includes(q)
+    );
+  }, [slots, slotSearch]);
 
   async function handleCreate(event) {
     event.preventDefault();
     setError("");
     setMessage("");
+    if (!course) {
+      setError("Please select an approved course from the list.");
+      return;
+    }
     setSaving(true);
     try {
       await createSlot(token, {
@@ -95,17 +127,17 @@ export default function TutorSlotsView() {
         ) : (
           <form onSubmit={handleCreate}>
             <div className="filters">
-              <label>
-                Course
-                <select value={course} onChange={(e) => setCourse(e.target.value)} required>
-                  <option value="">Choose a course</option>
-                  {courses.map((code) => (
-                    <option key={code} value={code}>
-                      {code}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <span>Course</span>
+                <CourseSearchSelect
+                  courses={approvedCourseOptions}
+                  value={course}
+                  onChange={setCourse}
+                  valueKey="course_code"
+                  placeholder="Search approved courses..."
+                  required
+                />
+              </div>
               <label>
                 Start time
                 <input
@@ -144,11 +176,36 @@ export default function TutorSlotsView() {
       </div>
 
       <div className="panel">
-        <h2>My sessions</h2>
-        {slots.length === 0 ? (
-          <p className="muted">You have not offered any session yet.</p>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+            marginBottom: "12px",
+          }}
+        >
+          <h2 style={{ margin: 0 }}>My sessions</h2>
+          {slots.length > 0 && (
+            <input
+              type="text"
+              placeholder="Search sessions by course (e.g. CSE470)..."
+              value={slotSearch}
+              onChange={(e) => setSlotSearch(e.target.value)}
+              style={{ maxWidth: "280px" }}
+            />
+          )}
+        </div>
+
+        {filteredSlots.length === 0 ? (
+          <p className="muted">
+            {slots.length === 0
+              ? "You have not offered any session yet."
+              : "No sessions match that course search."}
+          </p>
         ) : (
-          slots.map((slot) => (
+          filteredSlots.map((slot) => (
             <div className="result" key={slot.slot_id}>
               <div>
                 <p>

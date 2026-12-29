@@ -1,19 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { getCourses, getGrades, getMyClaims, previewClaim, submitClaim } from "../api/verifyApi";
+import CourseSearchSelect from "./CourseSearchSelect";
 import StatusBadge from "./StatusBadge";
+
+function normalize(text) {
+  return String(text || "").toLowerCase().replace(/\s+/g, "");
+}
 
 export default function TutorClaimsPanel() {
   const { token } = useAuth();
   const [courses, setCourses] = useState([]);
   const [grades, setGrades] = useState([]);
   const [claims, setClaims] = useState([]);
+  const [claimSearch, setClaimSearch] = useState("");
   const [courseId, setCourseId] = useState("");
   const [grade, setGrade] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [preview, setPreview] = useState(null); // what would happen if I applied now
+
   async function loadAll() {
     try {
       const [courseList, gradeList, claimList] = await Promise.all([
@@ -32,6 +39,25 @@ export default function TutorClaimsPanel() {
   useEffect(() => {
     loadAll();
   }, []);
+
+  const courseOptions = useMemo(
+    () =>
+      courses.map((course) => ({
+        course_id: course.course_id,
+        course_code: course.course_code,
+        course_title: `${course.course_title} (${
+          course.min_grade ? `minimum ${course.min_grade}` : "no rule yet"
+        })`,
+      })),
+    [courses]
+  );
+
+  const filteredClaims = useMemo(() => {
+    const compact = normalize(claimSearch.trim());
+    if (!compact) return claims;
+    return claims.filter((claim) => normalize(claim.course_code).includes(compact));
+  }, [claims, claimSearch]);
+
   // Ask the server what the result would be, every time the course or grade changes.
   useEffect(() => {
     if (!courseId || !grade) {
@@ -50,10 +76,15 @@ export default function TutorClaimsPanel() {
       stale = true;
     };
   }, [token, courseId, grade]);
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
     setMessage("");
+    if (!courseId) {
+      setError("Please select a course from the list");
+      return;
+    }
     setSubmitting(true);
     try {
       const claim = await submitClaim(token, Number(courseId), grade);
@@ -75,18 +106,17 @@ export default function TutorClaimsPanel() {
         {error && <p className="error">{error}</p>}
         {message && <p className="success">{message}</p>}
         <form onSubmit={handleSubmit}>
-          <label>
-            Course
-            <select value={courseId} onChange={(e) => setCourseId(e.target.value)} required>
-              <option value="">Choose a course</option>
-              {courses.map((course) => (
-                <option key={course.course_id} value={course.course_id}>
-                  {course.course_code} - {course.course_title} (
-                  {course.min_grade ? `minimum ${course.min_grade}` : "no rule yet"})
-                </option>
-              ))}
-            </select>
-          </label>
+          <div style={{ display: "flex", flexDirection: "column", gap: "4px", marginBottom: "12px" }}>
+            <span>Course</span>
+            <CourseSearchSelect
+              courses={courseOptions}
+              value={courseId}
+              onChange={setCourseId}
+              valueKey="course_id"
+              placeholder="Search course (e.g. CSE370 or Database)..."
+              required
+            />
+          </div>
           <label>
             The grade you got in this course
             <select value={grade} onChange={(e) => setGrade(e.target.value)} required>
@@ -98,7 +128,7 @@ export default function TutorClaimsPanel() {
               ))}
             </select>
           </label>
-                    {preview && (
+          {preview && (
             <p
               className={
                 preview.outcome === "approved"
@@ -120,9 +150,34 @@ export default function TutorClaimsPanel() {
       </div>
 
       <div className="panel">
-        <h2>My applications</h2>
-        {claims.length === 0 ? (
-          <p className="muted">You have not applied for any course yet.</p>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+            marginBottom: "12px",
+          }}
+        >
+          <h2 style={{ margin: 0 }}>My applications</h2>
+          {claims.length > 0 && (
+            <input
+              type="text"
+              placeholder="Search applications by course..."
+              value={claimSearch}
+              onChange={(e) => setClaimSearch(e.target.value)}
+              style={{ maxWidth: "260px" }}
+            />
+          )}
+        </div>
+
+        {filteredClaims.length === 0 ? (
+          <p className="muted">
+            {claims.length === 0
+              ? "You have not applied for any course yet."
+              : `No applications match "${claimSearch}".`}
+          </p>
         ) : (
           <table>
             <thead>
@@ -134,7 +189,7 @@ export default function TutorClaimsPanel() {
               </tr>
             </thead>
             <tbody>
-              {claims.map((claim) => (
+              {filteredClaims.map((claim) => (
                 <tr key={claim.id}>
                   <td>{claim.course_code}</td>
                   <td>{claim.claimed_grade}</td>

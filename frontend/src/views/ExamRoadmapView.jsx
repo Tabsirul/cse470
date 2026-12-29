@@ -8,6 +8,7 @@ import {
   getMyRoadmaps,
   toggleRoadmapStep,
 } from "../api/roadmapApi";
+import CourseSearchSelect from "../components/CourseSearchSelect";
 
 function toLocalIsoDate(dateObj) {
   const year = dateObj.getFullYear();
@@ -270,25 +271,17 @@ export default function ExamRoadmapView() {
             marginBottom: "12px",
           }}
         >
-          <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <span>Course</span>
-            <select
+            <CourseSearchSelect
+              courses={courses}
               value={courseId}
-              onChange={(e) => setCourseId(e.target.value)}
+              onChange={setCourseId}
+              placeholder="Search course (e.g. CSE370)..."
               disabled={courses.length === 0 || generating}
               required
-            >
-              {courses.length === 0 ? (
-                <option value="">No courses available</option>
-              ) : (
-                courses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} — {c.title}
-                  </option>
-                ))
-              )}
-            </select>
-          </label>
+            />
+          </div>
 
           <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
             <span>Exam Type</span>

@@ -3,13 +3,14 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getCourses } from "../api/verifyApi";
 import { searchTutors } from "../api/tutorApi";
+import CourseSearchSelect from "../components/CourseSearchSelect";
 import Stars from "../components/Stars";
 
 export default function TutorMatchView() {
   const { token } = useAuth();
   const [activeTab, setActiveTab] = useState("syllabus");
   const [courses, setCourses] = useState([]);
-  
+
   // Base Search States (F1)
   const [course, setCourse] = useState("");
   const [maxRate, setMaxRate] = useState("");
@@ -31,6 +32,10 @@ export default function TutorMatchView() {
   async function handleSearch(event) {
     event.preventDefault();
     setError("");
+    if (!course) {
+      setError("Please select a course from the list.");
+      return;
+    }
     setLoading(true);
     try {
       const params = {
@@ -105,17 +110,17 @@ export default function TutorMatchView() {
         {error && <p className="error">{error}</p>}
         <form onSubmit={handleSearch}>
           <div className="filters">
-            <label>
-              Course
-              <select value={course} onChange={(e) => setCourse(e.target.value)} required>
-                <option value="">Choose a course</option>
-                {courses.map((c) => (
-                  <option key={c.course_id} value={c.course_code}>
-                    {c.course_code} - {c.course_title}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+              <span>Course</span>
+              <CourseSearchSelect
+                courses={courses}
+                value={course}
+                onChange={setCourse}
+                valueKey="course_code"
+                placeholder="Search course (e.g. CSE220 or Data)..."
+                required
+              />
+            </div>
 
             {activeTab === "syllabus" ? (
               <label>

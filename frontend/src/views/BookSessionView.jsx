@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -7,6 +6,7 @@ import { bookSlot, cancelBooking, getMyBookings, getOpenSlots } from "../api/ses
 import { getMyWaitlist, joinWaitlist, leaveWaitlist } from "../api/waitlistApi";
 import { payBooking } from "../api/paymentApi";
 import { createReview } from "../api/reviewApi";
+import CourseSearchSelect from "../components/CourseSearchSelect";
 import Stars from "../components/Stars";
 import StatusBadge from "../components/StatusBadge";
 import { formatTime } from "../utils";
@@ -290,17 +290,25 @@ export default function BookSessionView() {
       <div className="panel">
         <h2>Open sessions</h2>
 
-        <label>
-          Course
-          <select value={course} onChange={(e) => setCourse(e.target.value)}>
-            <option value="">All courses</option>
-            {courses.map((c) => (
-              <option key={c.course_id} value={c.course_code}>
-                {c.course_code} - {c.course_title}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "4px",
+            maxWidth: "360px",
+            marginBottom: "12px",
+          }}
+        >
+          <span>Course</span>
+          <CourseSearchSelect
+            courses={courses}
+            value={course}
+            onChange={setCourse}
+            valueKey="course_code"
+            allowAll
+            allLabel="All courses"
+          />
+        </div>
 
         {slots.length === 0 ? (
           <p className="muted">No open session for this choice yet.</p>

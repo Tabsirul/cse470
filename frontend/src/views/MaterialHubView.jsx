@@ -11,6 +11,7 @@ import {
   uploadMaterial,
   uploadNewVersion,
 } from "../api/materialApi";
+import CourseSearchSelect from "../components/CourseSearchSelect";
 import { formatTime } from "../utils";
 
 const CATEGORIES = [
@@ -114,6 +115,10 @@ export default function MaterialHubView() {
 
   function handleUpload(event) {
     event.preventDefault();
+    if (!courseId) {
+      setError("Choose a course from the list");
+      return;
+    }
     if (!file) {
       setError("Choose a file to upload");
       return;
@@ -212,17 +217,16 @@ export default function MaterialHubView() {
                   required
                 />
               </label>
-              <label>
-                Course
-                <select value={courseId} onChange={(e) => setCourseId(e.target.value)} required>
-                  <option value="">Choose a course</option>
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} &middot; {c.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <span>Course</span>
+                <CourseSearchSelect
+                  courses={courses}
+                  value={courseId}
+                  onChange={setCourseId}
+                  placeholder="Search & choose a course..."
+                  required
+                />
+              </div>
               <label>
                 Category
                 <select value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -255,17 +259,16 @@ export default function MaterialHubView() {
       <div className="panel">
         <h2>Browse materials</h2>
         <div className="filters">
-          <label>
-            Course
-            <select value={filterCourse} onChange={(e) => setFilterCourse(e.target.value)}>
-              <option value="">All courses</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+            <span>Course</span>
+            <CourseSearchSelect
+              courses={courses}
+              value={filterCourse}
+              onChange={setFilterCourse}
+              allowAll
+              allLabel="All courses"
+            />
+          </div>
           <label>
             Category
             <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
