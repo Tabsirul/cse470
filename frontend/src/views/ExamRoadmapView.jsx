@@ -183,7 +183,7 @@ export default function ExamRoadmapView() {
   if (user?.role !== "student") {
     return (
       <div className="page">
-        <h1>AI Exam Roadmaps</h1>
+        <h1>AI exam roadmaps</h1>
         <p className="meta">
           Exam roadmaps are available for student accounts only.
         </p>
@@ -208,7 +208,7 @@ export default function ExamRoadmapView() {
         }}
       >
         <div>
-          <h1 style={{ marginBottom: "4px" }}>AI Exam Roadmaps</h1>
+          <h1 style={{ marginBottom: "4px" }}>AI exam roadmaps</h1>
           <p className="meta" style={{ margin: 0 }}>
             Generate a personalized study schedule from your course syllabus and
             track daily progress.

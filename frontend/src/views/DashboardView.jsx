@@ -5,11 +5,11 @@ const LINKS = {
   student: [
     { to: "/find-tutor", title: "Find a tutor", text: "Search by course, budget and rating." },
     { to: "/sessions", title: "Book a session", text: "Book, pay for and review sessions." },
-    { to: "/roadmaps", title: "AI Exam Roadmaps", text: "Generate personalized syllabus study plans and track your prep." },
+    { to: "/roadmaps", title: "AI exam roadmaps", text: "Generate personalized syllabus study plans and track your prep." },
     { to: "/waitlist", title: "My waitlist", text: "Track your queue position for full sessions." },
     { to: "/alerts", title: "Event alerts & reminders", text: "Configure SMS alerts and view booking, waitlist, and session reminders." },
     { to: "/payments", title: "My payments", text: "See held, released and refunded payments." },
-    { to: "/issues", title: "Report an Issue", text: "Report a missed appointment, late arrival, or session problem." },
+    { to: "/issues", title: "Report an issue", text: "Report a missed appointment, late arrival, or session problem." },
     { to: "/calendar", title: "My calendar", text: "See your sessions on a calendar and export them." },
     { to: "/badges", title: "Tutor badges", text: "See the badge each tutor earned in each course." },
     { to: "/materials", title: "Study materials", text: "Upload, organize and preview notes and practice exams." },
@@ -91,7 +91,7 @@ export default function DashboardView() {
     <div className="page">
       <h1>Welcome, {user.name}</h1>
       <p className="meta">
-        Email: {user.email} &middot; Role: {user.role}
+        Email: {user.email} &middot; Role: <span className="cap">{user.role}</span>
       </p>
       <div className="grid">
         {links.map((link) => (

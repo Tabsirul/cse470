@@ -81,7 +81,7 @@ export default function DisputeArbitrationView() {
         <p>
           <Link to="/dashboard">&larr; Back to dashboard</Link>
         </p>
-        <h1>Dispute Arbitration</h1>
+        <h1>Dispute arbitration</h1>
         <p className="muted">This page is restricted to administrators.</p>
       </div>
     );
@@ -133,7 +133,7 @@ export default function DisputeArbitrationView() {
       <p>
         <Link to="/dashboard">&larr; Back to dashboard</Link>
       </p>
-      <h1>Dispute Arbitration</h1>
+      <h1>Dispute arbitration</h1>
       <p className="meta">
         Review session logs, attendance proofs, and escrow records to resolve disputes.
       </p>

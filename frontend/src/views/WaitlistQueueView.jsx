@@ -83,7 +83,7 @@ export default function WaitlistQueueView() {
         <p>
           <Link to="/dashboard">&larr; Back to dashboard</Link>
         </p>
-        <h1>My Waitlist Queue</h1>
+        <h1>My waitlist queue</h1>
         <p className="meta">
           When a seat opens up in a full session, the first student in line is promoted automatically.
         </p>
@@ -165,7 +165,7 @@ export default function WaitlistQueueView() {
         <p>
           <Link to="/dashboard">&larr; Back to dashboard</Link>
         </p>
-        <h1>Session Waitlist Queues</h1>
+        <h1>Session waitlist queues</h1>
         <p className="meta">
           Select one of your sessions to inspect students waiting for an open seat.
         </p>
@@ -237,7 +237,7 @@ export default function WaitlistQueueView() {
       <p>
         <Link to="/dashboard">&larr; Back to dashboard</Link>
       </p>
-      <h1>Waitlist Queue</h1>
+      <h1>Waitlist queue</h1>
       <p className="muted">This view is for students and tutors.</p>
     </div>
   );
