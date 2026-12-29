@@ -26,10 +26,13 @@ export default function TutorBadgeView() {
   );
 }
 
-function BadgePill({ badge }) {
+const TIER_MEDALS = { gold: "🥇", silver: "🥈", bronze: "🥉" };
+
+function BadgePill({ badge, earned = true }) {
   if (!badge) return <span className="badge">No badge yet</span>;
   return (
     <span className="badge" style={TIER_COLORS[badge.tier]}>
+      {earned && <span className="medal" aria-hidden="true">{TIER_MEDALS[badge.tier]} </span>}
       {badge.label}
     </span>
   );
@@ -123,7 +126,7 @@ function CourseBadge({ course }) {
       {course.next_badge ? (
         <>
           <h3>
-            Next badge in {course.course_code}: <BadgePill badge={course.next_badge} />
+            Next badge in {course.course_code}: <BadgePill badge={course.next_badge} earned={false} />
           </h3>
           <p className="muted">You need every item below.</p>
           {course.next_requirements.map((item) => (

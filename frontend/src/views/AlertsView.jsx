@@ -210,7 +210,7 @@ export default function AlertsView() {
       >
         <div>
           <h1 style={{ marginBottom: "4px" }}>
-            Event Alerts &amp; SMS Reminders
+            Event alerts &amp; SMS reminders
           </h1>
           <p className="meta" style={{ margin: 0 }}>
             Automatic notifications for bookings, waitlist promotions, and

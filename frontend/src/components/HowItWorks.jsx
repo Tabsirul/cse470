@@ -32,7 +32,7 @@ export default function HowItWorks() {
   return (
     <section className="process dark" aria-labelledby="how-title">
       <div className="wrap">
-        <h2 id="how-title">How StudyBuddy works</h2>
+        <h2 id="how-title">How StudyBuddy Works</h2>
         <ol className="steps">
           {STEPS.map((step, index) => (
             <li key={step.title}>
@@ -45,7 +45,7 @@ export default function HowItWorks() {
           ))}
         </ol>
         <div className="why">
-          <h2>Built to be fair to both sides</h2>
+          <h2>Built To Be Fair To Both Sides</h2>
           <ul>
             {BENEFITS.map((text) => (
               <li key={text}>{text}</li>
