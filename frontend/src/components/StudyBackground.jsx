@@ -27,16 +27,6 @@ Object.assign(SHAPES, {
   xorGate: "M1 8h6M1 16h6M4 4q4 8 0 16M7 4q4 8 0 16M7 4c7 0 11 3 14 8c-3 5-7 8-14 8M21 12h2",
 });
 
-// words from our courses: text, left %, top %, size in px, animation delay
-const WORDS = [
-  ["emu8086", 79, 20, 17, -4],
-  ["MOV AX, BX", 6, 74, 15, -13],
-  ["Python", 90, 60, 18, -8],
-  ["Java", 3, 27, 19, -17],
-  ["Linux $_", 24, 86, 16, -2],
-  ["Operating System", 60, 95, 14, -10],
-];
-
 // shape, left %, top %, size in px, animation delay in seconds
 const ITEMS = [
   ["nandGate", 89, 39, 58, -5], ["xorGate", 8, 47, 54, -12], ["andGate", 54, 5, 46, -18],
@@ -83,19 +73,6 @@ export default function StudyBackground() {
           className="dot"
           style={{ left: `${left}%`, width: size, height: size, animationDuration: `${seconds * 3}s`, animationDelay: `${delay * 3}s` }}
         />
-      ))}
-      {WORDS.map(([word, left, top, size, delay]) => (
-        <svg
-          key={word}
-          className="word"
-          width={word.length * size * 0.68}
-          height={size * 1.6}
-          style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${delay}s` }}
-        >
-          <text x="0" y={size * 1.15} fontSize={size}>
-            {word}
-          </text>
-        </svg>
       ))}
       {ITEMS.map(([shape, left, top, size, delay], index) => (
         <svg

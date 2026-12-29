@@ -1582,7 +1582,6 @@ input:-webkit-autofill { -webkit-text-fill-color: var(--dp-color-ink); box-shado
 }
 
 /* ---------- Version 8 ---------- */
-.study-bg svg.word { fill: var(--doodle); stroke: none; font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
 
 /* alerts page: the SMS label sits below "Back to dashboard" */
 @media (min-width: 700px) {
