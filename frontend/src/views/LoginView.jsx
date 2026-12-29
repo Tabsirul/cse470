@@ -28,7 +28,7 @@ export default function LoginView() {
   return (
     <AuthLayout>
       <div className="card">
-        <h1>Log in to StudyBuddy</h1>
+        <h1>Welcome back</h1>
         {error && <p className="error">{error}</p>}
         <form onSubmit={handleSubmit}>
           <label>
